@@ -1,74 +1,44 @@
-import { PlayMode, Snake } from '../types/game';
+import type { CSSProperties } from 'react';
+import type { PlayMode } from '../types/game';
+import { getTheme, resolveSnakeShades, type GraphicsTheme } from './themes';
+export { PLAYER_HEX_COLORS } from './themes';
+export type PlayerColorPalette = ReturnType<typeof getPlayerColorPalette>;
 
-export const PLAYER_HEX_COLORS = ['#0F380F', '#306230', '#8B1E0F', '#5B2C83'] as const;
-
-export interface PlayerColorPalette {
-  hex: string;
-  chipBg: string;
-  borderColor: string;
-  badgeBg: string;
-  defaultShadow: string;
-  lockedShadow: string;
-  activeHighlight: string;
+export function getHudStyle({ hud }: GraphicsTheme): CSSProperties {
+  return {
+    '--hud-card': hud.card,
+    '--hud-slot': hud.slot,
+    '--hud-ink': hud.ink,
+    '--hud-border': hud.border,
+    '--hud-secondary': hud.secondary,
+    '--hud-highlight': hud.highlight,
+    '--hud-highlight-glow': hud.highlightGlow,
+    '--hud-danger': hud.danger,
+  } as CSSProperties;
 }
 
-const PALETTES: Record<string, PlayerColorPalette> = {
-  '#0F380F': {
-    hex: '#0F380F',
-    chipBg: 'bg-[#0F380F]',
-    borderColor: 'border-[#0F380F]',
-    badgeBg: 'bg-[#0F380F] text-[#9BBC0F]',
-    defaultShadow: 'shadow-[3px_3px_0px_#0F380F]',
-    lockedShadow: 'shadow-[1px_1px_0px_#0F380F]',
-    activeHighlight: 'ring-2 ring-[#E0F8CF] shadow-[0_0_14px_rgba(224,248,207,0.95),3px_3px_0px_#0F380F]',
-  },
-  '#306230': {
-    hex: '#306230',
-    chipBg: 'bg-[#306230]',
-    borderColor: 'border-[#306230]',
-    badgeBg: 'bg-[#306230] text-[#9BBC0F]',
-    defaultShadow: 'shadow-[3px_3px_0px_#306230]',
-    lockedShadow: 'shadow-[1px_1px_0px_#306230]',
-    activeHighlight: 'ring-2 ring-[#E0F8CF] shadow-[0_0_14px_rgba(224,248,207,0.95),3px_3px_0px_#306230]',
-  },
-  '#8B1E0F': {
-    hex: '#8B1E0F',
-    chipBg: 'bg-[#8B1E0F]',
-    borderColor: 'border-[#8B1E0F]',
-    badgeBg: 'bg-[#8B1E0F] text-[#9BBC0F]',
-    defaultShadow: 'shadow-[3px_3px_0px_#8B1E0F]',
-    lockedShadow: 'shadow-[1px_1px_0px_#8B1E0F]',
-    activeHighlight: 'ring-2 ring-[#E0F8CF] shadow-[0_0_14px_rgba(224,248,207,0.95),3px_3px_0px_#8B1E0F]',
-  },
-  '#5B2C83': {
-    hex: '#5B2C83',
-    chipBg: 'bg-[#5B2C83]',
-    borderColor: 'border-[#5B2C83]',
-    badgeBg: 'bg-[#5B2C83] text-[#9BBC0F]',
-    defaultShadow: 'shadow-[3px_3px_0px_#5B2C83]',
-    lockedShadow: 'shadow-[1px_1px_0px_#5B2C83]',
-    activeHighlight: 'ring-2 ring-[#E0F8CF] shadow-[0_0_14px_rgba(224,248,207,0.95),3px_3px_0px_#5B2C83]',
-  },
+const playerClasses = {
+  chipBg: 'bg-player',
+  borderColor: 'border-player',
+  badgeBg: 'bg-player text-hud-card',
+  defaultShadow: 'shadow-[3px_3px_0px_var(--player-color)]',
+  lockedShadow: 'shadow-[1px_1px_0px_var(--player-color)]',
+  activeHighlight: 'ring-2 ring-hud-highlight shadow-[0_0_14px_var(--hud-highlight-glow),3px_3px_0px_var(--player-color)]',
 };
 
-const SEAT_DEFAULT_HEX: Record<string, string> = {
-  p1: '#0F380F',
-  p2: '#306230',
-  p3: '#8B1E0F',
-  p4: '#5B2C83',
-};
-
-export function getPlayerColorPalette(snakeOrSeat: Pick<Snake, 'id' | 'color'> | string, index?: number): PlayerColorPalette {
-  if (typeof snakeOrSeat === 'string') {
-    const hex = SEAT_DEFAULT_HEX[snakeOrSeat] ?? PLAYER_HEX_COLORS[index ?? 0] ?? '#0F380F';
-    return PALETTES[hex] ?? PALETTES['#0F380F'];
-  }
-  const normalizedColor = snakeOrSeat.color?.toUpperCase();
-  if (normalizedColor && PALETTES[normalizedColor]) {
-    return PALETTES[normalizedColor];
-  }
-  const fallbackHex = SEAT_DEFAULT_HEX[snakeOrSeat.id] ?? PLAYER_HEX_COLORS[index ?? 0] ?? '#0F380F';
-  return PALETTES[fallbackHex] ?? PALETTES['#0F380F'];
+/** seatIndex is the snake's position in gameState.snakes, before layout or ranking. */
+export function getPlayerColorPalette(
+  snakeOrSeat: { id: string; color?: string } | string,
+  seatIndex = 0,
+  theme: GraphicsTheme = getTheme(),
+) {
+  const snake = typeof snakeOrSeat === 'string' ? { id: snakeOrSeat } : snakeOrSeat;
+  const { indicator } = resolveSnakeShades(theme, snake, seatIndex);
+  return {
+    ...playerClasses,
+    hex: indicator,
+    style: { '--player-color': indicator } as CSSProperties,
+  };
 }
 
 /**

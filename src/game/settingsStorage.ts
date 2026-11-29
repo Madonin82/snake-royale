@@ -1,7 +1,37 @@
 import { GameSettings } from '../types/game';
 import { DEFAULT_SETTINGS } from './engine';
+import { getTheme, type ThemeId } from './themes';
 
 export const SETTINGS_STORAGE_KEY = 'snake-royale-settings';
+
+type StoredPreferences = Partial<GameSettings> & { theme?: unknown };
+
+function readPreferences(storage?: Storage): StoredPreferences {
+  try {
+    const raw = (storage ?? globalThis.localStorage)?.getItem(SETTINGS_STORAGE_KEY);
+    const parsed = raw && JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+  } catch {
+    // Unavailable storage or a damaged record loads fresh-install defaults.
+  }
+  return {};
+}
+
+function writePreferences(preferences: StoredPreferences, storage?: Storage): void {
+  try {
+    (storage ?? globalThis.localStorage)?.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(preferences));
+  } catch {
+    // Private mode / quota errors
+  }
+}
+
+export function getStoredTheme(storage?: Storage): ThemeId {
+  return getTheme(readPreferences(storage).theme).id;
+}
+
+export function saveStoredTheme(theme: ThemeId, storage?: Storage): void {
+  writePreferences({ ...readPreferences(storage), theme }, storage);
+}
 
 /**
  * Detects whether the current environment has a coarse pointer (touch device).
@@ -46,51 +76,23 @@ export function getDeviceGestureDefaults(isTouch: boolean): Pick<
  * Reads stored user settings from localStorage (if any), merged over DEFAULT_SETTINGS
  * and initial per-device gesture defaults for fresh installs.
  */
-export function getStoredUserSettings(storage: Storage | undefined = typeof localStorage !== 'undefined' ? localStorage : undefined): GameSettings {
-  const isTouch = isTouchDevice();
-  const deviceDefaults = getDeviceGestureDefaults(isTouch);
-  const baseDefaults: GameSettings = {
+export function getStoredUserSettings(storage?: Storage): GameSettings {
+  // Keep client colors out of match settings (including room and replay payloads).
+  // Strip playtest overrides left by older editor mounts, while retaining settings
+  // such as gridSize and aiStyle that are also legitimate solo preferences.
+  const {
+    theme: _theme,
+    levelId: _levelId,
+    levelName: _levelName,
+    campaignAiStyles: _campaignAiStyles,
+    campaignAiDifficulties: _campaignAiDifficulties,
+    ...userSettings
+  } = readPreferences(storage);
+  return {
     ...DEFAULT_SETTINGS,
-    ...deviceDefaults,
+    ...getDeviceGestureDefaults(isTouchDevice()),
+    ...userSettings,
   };
-
-  if (!storage) {
-    return baseDefaults;
-  }
-
-  try {
-    const raw = storage.getItem(SETTINGS_STORAGE_KEY);
-    if (!raw) return baseDefaults;
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object') {
-      // Playtest-only fields are never user preferences: they can only
-      // have arrived here from a level-editor playtest mount (before
-      // the save guard in App.tsx), and left in place they would make
-      // a solo game run a level's bot AI instead of the player's own
-      // settings. Strip them on load so already-poisoned storage
-      // self-cleans the next time the main game mounts; the save
-      // effect then writes the cleaned settings back. Deliberately
-      // NOT stripped: gridSize, raceTurns, shrink, botDifficulty,
-      // aiStyle, skillsAvailable — those are also legitimate solo
-      // choices, so a level's values there cannot be told apart from
-      // the player's and must be reset by hand once, in Settings.
-      const {
-        levelId: _levelId,
-        levelName: _levelName,
-        campaignAiStyles: _campaignAiStyles,
-        campaignAiDifficulties: _campaignAiDifficulties,
-        ...userSettings
-      } = parsed as GameSettings;
-      return {
-        ...baseDefaults,
-        ...userSettings,
-      };
-    }
-  } catch {
-    // If parse fails or localStorage access fails (e.g. private mode), fall back to defaults
-  }
-
-  return baseDefaults;
 }
 
 /**
@@ -116,14 +118,9 @@ export function resolveInitialSettings(
  */
 export function saveStoredUserSettings(
   settings: GameSettings,
-  storage: Storage | undefined = typeof localStorage !== 'undefined' ? localStorage : undefined
+  storage?: Storage,
 ): void {
-  if (!storage) return;
-  try {
-    storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-  } catch {
-    // Private mode / quota errors
-  }
+  writePreferences({ ...settings, theme: getStoredTheme(storage) }, storage);
 }
 
 /**

@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-hud-card: var(--hud-card);
+  --color-hud-slot: var(--hud-slot);
+  --color-hud-ink: var(--hud-ink);
+  --color-hud-border: var(--hud-border);
+  --color-hud-secondary: var(--hud-secondary);
+  --color-hud-highlight: var(--hud-highlight);
+  --color-hud-danger: var(--hud-danger);
+  --color-player: var(--player-color);
+}
+
 @layer base {
   body {
     font-family: 'VT323', monospace;

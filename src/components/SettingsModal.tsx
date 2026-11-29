@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { GameSettings } from '../types/game';
 import { buildResetSettings } from '../game/settingsStorage';
+import { THEMES, THEME_IDS, type GraphicsTheme, type ThemeId } from '../game/themes';
 import { soundEngine } from '../audio/soundEngine';
 import { GamepadMenuAction } from '../game/gamepad';
 import { validateEmailAuthForm } from '../game/authValidation';
@@ -28,6 +29,7 @@ export type SettingsRow =
   | 'THINK_TIME'
   | 'SOUND'
   | 'CRT'
+  | 'THEME'
   | 'RESET'
   | 'CONTROLS'
   | 'ACCOUNT'
@@ -47,6 +49,8 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   settings: GameSettings;
+  theme: GraphicsTheme;
+  onThemeChange: (id: ThemeId) => void;
   onUpdateSettings: (newSettings: Partial<GameSettings>) => void;
   isOnlineGuest?: boolean;
   onRegisterHandler?: (handler: ((action: GamepadMenuAction) => void) | null) => void;
@@ -58,6 +62,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
   settings,
+  theme,
+  onThemeChange,
   onUpdateSettings,
   isOnlineGuest = false,
   onRegisterHandler,
@@ -122,10 +128,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const baseRows: SettingsRow[] = controlsOnly
     ? ['CONTROLS', 'CLOSE']
     : isOnlineGuest
-    ? ['SOUND', 'CRT', 'CONTROLS', 'ACCOUNT', 'CLOSE']
+    ? ['SOUND', 'CRT', 'THEME', 'CONTROLS', 'ACCOUNT', 'CLOSE']
     : settings.turnBased
-    ? ['STYLE', 'TURNS', 'SHRINK', 'SHRINK_EVERY', 'GRID', 'THINK_TIME', 'SOUND', 'CRT', 'RESET', 'CONTROLS', 'ACCOUNT', 'CLOSE']
-    : ['STYLE', 'GRID', 'TICKS', 'SOUND', 'CRT', 'RESET', 'CONTROLS', 'ACCOUNT', 'CLOSE'];
+    ? ['STYLE', 'TURNS', 'SHRINK', 'SHRINK_EVERY', 'GRID', 'THINK_TIME', 'SOUND', 'CRT', 'THEME', 'RESET', 'CONTROLS', 'ACCOUNT', 'CLOSE']
+    : ['STYLE', 'GRID', 'TICKS', 'SOUND', 'CRT', 'THEME', 'RESET', 'CONTROLS', 'ACCOUNT', 'CLOSE'];
 
   const rows: SettingsRow[] = controlsOnly
     ? baseRows
@@ -263,8 +269,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const next = buildResetSettings();
     soundEngine.setEnabled(next.soundEnabled);
     onUpdateSettings(next);
+    onThemeChange('classic');
     setResetArmed(false);
-  }, [onUpdateSettings]);
+  }, [onUpdateSettings, onThemeChange]);
 
   useEffect(() => {
     if (!isOpen) setResetArmed(false);
@@ -293,6 +300,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       if (action === 'DOWN') {
         soundEngine.playMenuMove();
         setFocusIndex((prev) => (prev < rows.length - 1 ? prev + 1 : 0));
+        return;
+      }
+
+      if (currentRow === 'THEME' && (action === 'LEFT' || action === 'RIGHT' || action === 'CONFIRM')) {
+        const step = action === 'LEFT' ? -1 : 1;
+        const index = (THEME_IDS.indexOf(theme.id) + step + THEME_IDS.length) % THEME_IDS.length;
+        soundEngine.playMenuSelect();
+        onThemeChange(THEME_IDS[index]);
         return;
       }
 
@@ -486,6 +501,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     settings,
     rows.length,
     onUpdateSettings,
+    theme.id,
+    onThemeChange,
     onClose,
     onRegisterHandler,
     isOnlineGuest,
@@ -528,7 +545,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {settings.gridSize}×{settings.gridSize} Arena • {settings.turnBased ? `Turn-Based (${settings.raceTurns} Turns, Think Time: ${settings.thinkTimeSeconds === null ? 'Infinite' : `${settings.thinkTimeSeconds}s`})` : `Real-Time (${settings.tickRate} TPS)`}
             </div>
             <div className="text-[9px] opacity-80 italic">
-              (Host controls match gameplay rules; you can toggle personal audio/CRT below)
+              Sound, CRT and theme are personal settings.
             </div>
           </div>
         )}
@@ -874,6 +891,45 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {settings.crtFilterEnabled ? 'ON' : 'OFF'}
             </button>
           </div>
+          )}
+
+          {!controlsOnly && (
+            <fieldset
+              className={`min-w-0 p-2 border border-hud-border bg-hud-slot ${currentRow === 'THEME' ? 'ring-2 ring-hud-ink' : ''}`}
+              onFocus={() => setFocusIndex(rows.indexOf('THEME'))}
+              onClick={() => setFocusIndex(rows.indexOf('THEME'))}
+            >
+              <legend className="px-1 font-black">THEME</legend>
+              <div className="grid grid-cols-2 gap-1">
+                {THEME_IDS.map(id => {
+                  const option = THEMES[id];
+                  const selected = theme.id === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => onThemeChange(id)}
+                      className="min-h-[44px] min-w-[44px] cursor-pointer border-2 px-2 flex items-center gap-2 font-bold focus-visible:outline-2 focus-visible:outline-offset-1"
+                      style={{
+                        backgroundColor: option.board.background,
+                        color: option.hud.ink,
+                        borderColor: option.board.frame,
+                        boxShadow: selected ? `inset 0 0 0 2px ${option.board.frame}` : undefined,
+                      }}
+                    >
+                      <span aria-hidden="true" className="grid grid-cols-2 shrink-0">
+                        {option.players.map(player => (
+                          <span key={player.body} className="size-2" style={{ backgroundColor: player.body }} />
+                        ))}
+                      </span>
+                      {option.label}
+                      {selected && <span aria-hidden="true" className="ml-auto">✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
           )}
 
           {/* Restore all settings to defaults (two-step: arm, then confirm) */}

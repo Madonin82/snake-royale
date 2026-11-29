@@ -1,6 +1,6 @@
 import { GameState } from '../types/game';
 import { TurnDecision } from './replayFile';
-import { getPlayerColorPalette } from './playerColors';
+import { getTheme, resolveSnakeShades, type GraphicsTheme } from './themes';
 
 export interface PlayerMatchStats {
   score: number;
@@ -184,6 +184,7 @@ export function computeTurnLedger(
 export function computeMatchStats(
   matchHistory: GameState[],
   decisions: TurnDecision[] = [],
+  theme: GraphicsTheme = getTheme(),
 ): MatchSummaryStats {
   const finalState = matchHistory[matchHistory.length - 1] || matchHistory[0] || {
     tick: 0,
@@ -334,14 +335,14 @@ export function computeMatchStats(
     matchHistory.map(state => state.snakes?.find(snake => snake.id === id)?.score ?? 0),
   ]));
   const playerStats = Object.fromEntries(playerIds.map(id => [id, getLockStats(id)]));
-  const standings: StandingEntry[] = sortedSnakes.map((snake, idx) => {
+  const standings: StandingEntry[] = sortedSnakes.map(snake => {
     const st = playerStats[snake.id] ?? getLockStats(snake.id);
-    const palette = getPlayerColorPalette(snake, idx);
+    const seatIndex = finalState.snakes.indexOf(snake);
     return {
       id: snake.id,
       seat: snake.id,
       name: snake.name || snake.id.toUpperCase(),
-      color: palette.hex,
+      color: resolveSnakeShades(theme, snake, seatIndex).indicator,
       standing: st.standing,
       standingLabel: st.standingLabel,
       points: st.points,

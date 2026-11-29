@@ -6,9 +6,11 @@ import { GameState } from '../types/game';
 import { TurnDecision } from '../game/replayFile';
 import { computeMatchStats, computeTurnLedger } from '../game/stats';
 import { getPlayerColorPalette, splitPlayersTwoPerSide } from '../game/playerColors';
+import { getTheme, type GraphicsTheme } from '../game/themes';
 import { TurnLedgerView } from './MatchEndModal';
 
 interface ReplayControlsProps {
+  theme?: GraphicsTheme;
   index: number; // current turn index (0-based)
   total: number; // total recorded states
   playing: boolean;
@@ -24,6 +26,7 @@ interface ReplayControlsProps {
 }
 
 export const ReplayControls: React.FC<ReplayControlsProps> = ({
+  theme = getTheme(),
   index,
   total,
   playing,
@@ -40,36 +43,37 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
   const max = Math.max(0, total - 1);
   const [statsOpen, setStatsOpen] = useState(false);
 
-  const matchStats = computeMatchStats(matchHistory, turnDecisions);
+  const matchStats = computeMatchStats(matchHistory, turnDecisions, theme);
   const turnLedgerEntries = computeTurnLedger(matchHistory, turnDecisions);
   const finalState = matchHistory[matchHistory.length - 1] || matchHistory[0];
   const snakes = finalState?.snakes && finalState.snakes.length > 0
     ? finalState.snakes
     : [
-        { id: 'p1', name: 'PLAYER 1', color: '#0F380F', score: 0, kills: 0, isAlive: true, body: [], direction: 'RIGHT' as const, queuedDirection: null, skillPoints: 0, equippedSkill: null },
-        { id: 'p2', name: 'PLAYER 2', color: '#306230', score: 0, kills: 0, isAlive: true, body: [], direction: 'LEFT' as const, queuedDirection: null, skillPoints: 0, equippedSkill: null },
+        { id: 'p1', name: 'PLAYER 1' },
+        { id: 'p2', name: 'PLAYER 2' },
       ];
 
   const [expandedBySeat, setExpandedBySeat] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(snakes.map(snake => [snake.id, true]))
   );
 
-  const indexedSnakes = snakes.map((snake, idx) => ({ snake, index: idx }));
+  const indexedSnakes = snakes.map((snake, seatIndex) => ({ snake, seatIndex }));
   const { left: leftSnakes, right: rightSnakes } = splitPlayersTwoPerSide(indexedSnakes);
 
-  const renderStatCard = ({ snake, index: snakeIndex }: { snake: typeof snakes[number]; index: number }) => {
+  const renderStatCard = ({ snake, seatIndex }: { snake: typeof snakes[number]; seatIndex: number }) => {
     const who = snake.id;
     const stats = matchStats.statsBySeat[who] ?? (who === 'p1' ? matchStats.p1Stats : matchStats.p2Stats);
     const isExpanded = expandedBySeat[who] ?? true;
     const isWinner = finalState?.winner === who;
-    const palette = getPlayerColorPalette(snake, snakeIndex);
+    const palette = getPlayerColorPalette(snake, seatIndex, theme);
 
     return (
       <div
         key={who}
         data-testid={`replay-stats-card-${who}`}
+        style={palette.style}
         className={`p-2 border-2 ${palette.borderColor} ${palette.defaultShadow} flex flex-col items-center transition-all ${
-          isWinner ? 'bg-[#9BBC0F]' : 'bg-[#8BAC0F]/90'
+          isWinner ? 'bg-hud-card' : 'bg-hud-slot/90'
         }`}
       >
         <div
@@ -83,13 +87,13 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
           <span className="flex items-center gap-1.5 min-w-0 truncate">
             <span
               data-testid={`replay-stats-color-chip-${who}`}
-              className={`inline-block w-2.5 h-2.5 shrink-0 border border-[#0F380F] ${palette.chipBg}`}
+              className={`inline-block w-2.5 h-2.5 shrink-0 border border-hud-border ${palette.chipBg}`}
               title={`Snake Color ${palette.hex}`}
             />
             <span
               data-testid={`replay-stats-standing-${who}`}
-              className={`px-1 py-0.5 text-[9px] font-black leading-none shrink-0 border border-[#0F380F] ${
-                stats.standing === 1 ? 'bg-[#0F380F] text-[#9BBC0F]' : 'bg-[#9BBC0F] text-[#0F380F]'
+              className={`px-1 py-0.5 text-[9px] font-black leading-none shrink-0 border border-hud-border ${
+                stats.standing === 1 ? 'bg-hud-ink text-hud-card' : 'bg-hud-card text-hud-ink'
               }`}
             >
               {stats.standingLabel}
@@ -100,12 +104,12 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
         </div>
 
         {/* Standings summary bar: Points, Tokens, Kills */}
-        <div className="grid grid-cols-3 gap-1 w-full mt-1.5 bg-[#9BBC0F]/70 border border-[#0F380F] px-1.5 py-1 text-center">
+        <div className="grid grid-cols-3 gap-1 w-full mt-1.5 bg-hud-card/70 border border-hud-border px-1.5 py-1 text-center">
           <div className="flex flex-col items-center">
             <span className="text-sm font-black leading-none tabular-nums">{stats.points}</span>
             <span className="text-[8px] font-bold opacity-80 uppercase mt-0.5">POINTS</span>
           </div>
-          <div className="flex flex-col items-center border-x border-[#0F380F]/40">
+          <div className="flex flex-col items-center border-x border-hud-border/40">
             <span className="text-sm font-black leading-none tabular-nums">{stats.tokensCollected}</span>
             <span className="text-[8px] font-bold opacity-80 uppercase mt-0.5">TOKENS</span>
           </div>
@@ -116,7 +120,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
         </div>
 
         {isExpanded && (
-          <div className="mt-1.5 pt-1.5 border-t border-[#0F380F] w-full text-[10px] font-bold space-y-1 bg-[#8BAC0F]/50 p-1.5">
+          <div className="mt-1.5 pt-1.5 border-t border-hud-border w-full text-[10px] font-bold space-y-1 bg-hud-slot/50 p-1.5">
             <div className="flex justify-between"><span>Avg Lock:</span><span className="tabular-nums">{stats.avgLockTime}</span></div>
             <div className="flex justify-between"><span>Fast / Slow:</span><span className="tabular-nums">{stats.fastestLock} / {stats.slowestLock}</span></div>
             <div className="flex justify-between"><span>Auto-Locks:</span><span className="tabular-nums">{stats.autoLockPct}</span></div>
@@ -180,14 +184,14 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
   }, [index, max, speed, statsOpen, onExit, onTogglePlay, onSeek, onSpeedChange, onRegisterHandler]);
 
   return (
-    <div className="w-full max-w-[360px] sm:max-w-[420px] md:max-w-[480px] bg-[#8BAC0F] border-2 border-[#0F380F] px-3 py-2 font-mono text-[#0F380F] flex flex-col gap-2 relative">
+    <div className="w-full max-w-[360px] sm:max-w-[420px] md:max-w-[480px] bg-hud-slot border-2 border-hud-border px-3 py-2 font-mono text-hud-ink flex flex-col gap-2 relative">
       {statsOpen && (
-        <div className="absolute bottom-full mb-2 inset-x-0 bg-[#9BBC0F] border-4 border-[#0F380F] shadow-[4px_4px_0px_#0F380F] p-3 z-30 flex flex-col gap-2 text-left animate-fadeIn max-h-[70dvh] overflow-y-auto">
-          <div className="flex items-center justify-between border-b-2 border-[#0F380F] pb-1">
+        <div className="absolute bottom-full mb-2 inset-x-0 bg-hud-card border-4 border-hud-border shadow-[4px_4px_0px_var(--hud-ink)] p-3 z-30 flex flex-col gap-2 text-left animate-fadeIn max-h-[70dvh] overflow-y-auto">
+          <div className="flex items-center justify-between border-b-2 border-hud-border pb-1">
             <span className="font-black text-xs uppercase">📊 Match Analytics & Stats</span>
             <button
               onClick={() => { soundEngine.playMenuBack(); setStatsOpen(false); }}
-              className="px-1.5 py-0.5 bg-[#8BAC0F] border border-[#0F380F] text-[10px] font-bold cursor-pointer"
+              className="px-1.5 py-0.5 bg-hud-slot border border-hud-border text-[10px] font-bold cursor-pointer"
             >
               ✕ CLOSE
             </button>
@@ -200,16 +204,14 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
               className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-black"
             >
               {matchStats.standings.map((entry) => {
-                const snakeIndex = snakes.findIndex(s => s.id === entry.id);
-                const palette = getPlayerColorPalette({ id: entry.id, color: entry.color }, snakeIndex >= 0 ? snakeIndex : 0);
                 return (
                   <span
                     key={entry.id}
-                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 border border-[#0F380F] ${
-                      entry.standing === 1 ? 'bg-[#0F380F] text-[#9BBC0F]' : 'bg-[#8BAC0F] text-[#0F380F]'
+                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 border border-hud-border ${
+                      entry.standing === 1 ? 'bg-hud-ink text-hud-card' : 'bg-hud-slot text-hud-ink'
                     }`}
                   >
-                    <span className={`inline-block w-2 h-2 border border-[#9BBC0F]/60 ${palette.chipBg}`} />
+                    <span style={{ backgroundColor: entry.color }} className="inline-block w-2 h-2 border border-hud-card/60" />
                     <span>{entry.standingLabel} {entry.name}</span>
                     <span className="opacity-85">({entry.points} PTS · {entry.tokensCollected} 💎 · {entry.kills} ⚔)</span>
                   </span>
@@ -232,7 +234,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
           </div>
 
           {/* Per-Turn Detail Ledger (with collapsible TURNS/TIME toggle row) */}
-          <TurnLedgerView entries={turnLedgerEntries} matchStats={matchStats} snakes={finalState?.snakes} />
+          <TurnLedgerView entries={turnLedgerEntries} matchStats={matchStats} snakes={finalState?.snakes} theme={theme} />
         </div>
       )}
 
@@ -247,7 +249,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
               soundEngine.playMenuSelect();
               setStatsOpen(prev => !prev);
             }}
-            className="flex items-center gap-1 bg-[#9BBC0F] hover:bg-[#0F380F] hover:text-[#9BBC0F] px-1.5 py-0.5 border border-[#0F380F] cursor-pointer"
+            className="flex items-center gap-1 bg-hud-card hover:bg-hud-ink hover:text-hud-card px-1.5 py-0.5 border border-hud-border cursor-pointer"
             title="View Match Analytics & Stats"
           >
             <BarChart2 className="w-3 h-3" />
@@ -259,7 +261,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
                 soundEngine.playMenuSelect();
                 onExportReplay();
               }}
-              className="flex items-center gap-1 bg-[#9BBC0F] hover:bg-[#0F380F] hover:text-[#9BBC0F] px-1.5 py-0.5 border border-[#0F380F] cursor-pointer"
+              className="flex items-center gap-1 bg-hud-card hover:bg-hud-ink hover:text-hud-card px-1.5 py-0.5 border border-hud-border cursor-pointer"
               title="Export Replay JSON"
             >
               <span>EXPORT ⬇</span>
@@ -270,7 +272,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
               soundEngine.playMenuBack();
               onExit();
             }}
-            className="flex items-center gap-1 bg-[#9BBC0F] hover:bg-[#0F380F] hover:text-[#9BBC0F] px-1.5 py-0.5 border border-[#0F380F] cursor-pointer"
+            className="flex items-center gap-1 bg-hud-card hover:bg-hud-ink hover:text-hud-card px-1.5 py-0.5 border border-hud-border cursor-pointer"
           >
             <X className="w-3 h-3" />
             <span>EXIT [B]</span>
@@ -284,7 +286,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
             soundEngine.playMenuSelect();
             onTogglePlay();
           }}
-          className="bg-[#0F380F] text-[#9BBC0F] px-3 py-1.5 border border-[#0F380F] font-black text-xs flex items-center gap-1 cursor-pointer"
+          className="bg-hud-ink text-hud-card px-3 py-1.5 border border-hud-border font-black text-xs flex items-center gap-1 cursor-pointer"
         >
           {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 fill-current" />}
           <span>{playing ? 'PAUSE [A]' : 'PLAY [A]'}</span>
@@ -296,7 +298,7 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
           max={max}
           value={Math.min(index, max)}
           onChange={(e) => onSeek(parseInt(e.target.value, 10))}
-          className="flex-1 accent-[#0F380F] cursor-pointer"
+          className="flex-1 accent-hud-ink cursor-pointer"
           aria-label="Scrub replay"
         />
 
@@ -308,8 +310,8 @@ export const ReplayControls: React.FC<ReplayControlsProps> = ({
                 soundEngine.playMenuSelect();
                 onSpeedChange(s);
               }}
-              className={`px-1.5 py-1 border border-[#0F380F] text-[10px] font-black cursor-pointer ${
-                speed === s ? 'bg-[#0F380F] text-[#9BBC0F]' : 'bg-[#9BBC0F]'
+              className={`px-1.5 py-1 border border-hud-border text-[10px] font-black cursor-pointer ${
+                speed === s ? 'bg-hud-ink text-hud-card' : 'bg-hud-card'
               }`}
             >
               {s}×

@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { CampaignObjective, Position, Direction, SkillId, SkillsAvailableConfig } from '../types/game';
 import { parseCampaignObjective } from '../game/objectives';
-import { getPlayerColorPalette } from '../game/playerColors';
+import { getHudStyle, getPlayerColorPalette } from '../game/playerColors';
+import type { GraphicsTheme } from '../game/themes';
 import { CampaignLevel } from './levelSchema';
 import {
   createCampaignPlaytestState,
@@ -119,7 +120,7 @@ function loadDefaultLevel(): CampaignLevel | null {
   return null;
 }
 
-export const LevelEditor: React.FC = () => {
+export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
   const [level, setLevel] = useState<CampaignLevel>(() => getCampaignPlaytestLevel() ?? loadDefaultLevel() ?? { ...DEFAULT_LEVEL });
   const levelRef = useRef(level);
   levelRef.current = level;
@@ -521,7 +522,7 @@ export const LevelEditor: React.FC = () => {
   };
 
   return (
-    <div className="w-screen h-screen flex flex-col bg-[#7b8860] text-[#0F380F] font-mono select-none overflow-hidden uppercase">
+    <div style={getHudStyle(theme)} className="w-screen h-screen flex flex-col bg-[#7b8860] text-[#0F380F] font-mono select-none overflow-hidden uppercase">
       {/* Top Header */}
       <header className="flex items-center justify-between px-4 py-2 bg-[#9BBC0F] border-b-4 border-[#0F380F] shrink-0">
         <div className="flex items-center gap-3">
@@ -577,16 +578,17 @@ export const LevelEditor: React.FC = () => {
                 ◆ TOKEN
               </button>
               {level.spawns.slice(0, 4).map((spawn, index) => {
-                const palette = getPlayerColorPalette(`p${index + 1}`, index);
+                const palette = getPlayerColorPalette(`p${index + 1}`, index, theme);
                 return (
                 <React.Fragment key={index}>
                   <button
                     type="button"
                     disabled={!isSpawnEnabled(spawn)}
                     onClick={() => setActiveTool(`SPAWN_${index}`)}
+                    style={palette.style}
                     className={`py-2 px-1 text-[10px] font-black border-4 ${palette.borderColor} transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1 ${
                       activeTool === `SPAWN_${index}`
-                        ? index === 2 ? 'bg-[#8B1E0F] text-white' : index === 3 ? 'bg-[#5B2C83] text-white' : index === 0 ? 'bg-[#0F380F] text-[#9BBC0F]' : 'bg-[#306230] text-[#9BBC0F]'
+                        ? `${palette.chipBg} ${index >= 2 ? 'text-white' : 'text-hud-card'}`
                         : 'bg-[#8BAC0F] hover:bg-[#9BBC0F] text-[#0F380F]'
                     }`}
                   >
@@ -597,9 +599,10 @@ export const LevelEditor: React.FC = () => {
                     type="button"
                     disabled={!isSpawnEnabled(spawn)}
                     onClick={() => setActiveTool(`PAINT_${index}`)}
+                    style={palette.style}
                     className={`py-2 px-1 text-[10px] font-black border-4 ${palette.borderColor} transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1 ${
                       activeTool === `PAINT_${index}`
-                        ? index === 2 ? 'bg-[#8B1E0F] text-white' : index === 3 ? 'bg-[#5B2C83] text-white' : index === 0 ? 'bg-[#0F380F] text-[#9BBC0F]' : 'bg-[#306230] text-[#9BBC0F]'
+                        ? `${palette.chipBg} ${index >= 2 ? 'text-white' : 'text-hud-card'}`
                         : 'bg-[#8BAC0F] hover:bg-[#9BBC0F] text-[#0F380F]'
                     }`}
                   >
@@ -664,22 +667,16 @@ export const LevelEditor: React.FC = () => {
                       ? -1
                       : level.spawns[spawnIndex].body?.findIndex(segment => segment.x === x && segment.y === y) ?? 0;
 
-                    let cellBg = 'bg-[#9BBC0F]';
+                    let cellColor = theme.board.background;
                     let cellContent = null;
 
                     if (isWall) {
-                      cellBg = 'bg-[#0F380F]';
+                      cellColor = theme.board.wallOuter;
                     } else if (spawnIndex >= 0) {
                       const spawn = level.spawns[spawnIndex];
-                      cellBg = spawnIndex === 0
-                        ? 'bg-[#0F380F]'
-                        : spawnIndex === 1
-                        ? 'bg-[#306230]'
-                        : spawnIndex === 2
-                        ? 'bg-[#8B1E0F]'
-                        : 'bg-[#5B2C83]';
+                      cellColor = getPlayerColorPalette(`p${spawnIndex + 1}`, spawnIndex, theme).hex;
                       cellContent = (
-                        <div className="text-[#9BBC0F] font-black text-xs leading-none flex flex-col items-center justify-center">
+                        <div className="text-hud-card font-black text-xs leading-none flex flex-col items-center justify-center">
                           <span>{snakeSegmentIndex === 0 ? `P${spawnIndex + 1}` : snakeSegmentIndex}</span>
                           {snakeSegmentIndex === 0 && (
                             <span className="text-[10px]">{DIRECTION_ARROWS[spawn.direction]}</span>
@@ -688,7 +685,7 @@ export const LevelEditor: React.FC = () => {
                       );
                     } else if (isToken) {
                       cellContent = (
-                        <div className="w-3.5 h-3.5 rotate-45 bg-[#0F380F] border border-[#9BBC0F]" />
+                        <div className="w-3.5 h-3.5 rotate-45 border" style={{ backgroundColor: theme.board.tokenBlink, borderColor: theme.board.tokenOutline }} />
                       );
                     }
 
@@ -704,7 +701,8 @@ export const LevelEditor: React.FC = () => {
                             handleCellInteract(x, y, false);
                           }
                         }}
-                        className={`w-full h-full flex items-center justify-center cursor-pointer transition-colors select-none ${cellBg}`}
+                        style={{ backgroundColor: cellColor }}
+                        className="w-full h-full flex items-center justify-center cursor-pointer transition-colors select-none"
                         title={`(${x}, ${y})`}
                       >
                         {cellContent}
@@ -823,7 +821,7 @@ export const LevelEditor: React.FC = () => {
                       const spawn = level.spawns[index];
                       if (!spawn) return null;
                       const enabled = isSpawnEnabled(spawn);
-                      const palette = getPlayerColorPalette(`p${index + 1}`, index);
+                      const palette = getPlayerColorPalette(`p${index + 1}`, index, theme);
                       const defaultNamePlaceholder = index === 0
                         ? 'PLAYER 1'
                         : isAvalenaStyle(spawn.aiStyle)
@@ -833,6 +831,7 @@ export const LevelEditor: React.FC = () => {
                       return (
                         <div
                           key={index}
+                          style={palette.style}
                           className={`grid grid-cols-2 gap-2 border-4 ${palette.borderColor} bg-[#9BBC0F]/60 p-2 transition-opacity ${
                             enabled ? palette.defaultShadow : 'opacity-55 border-dashed'
                           }`}

@@ -15,7 +15,9 @@ import {
   queueSnakeDirection,
   queueSnakeSkill,
 } from './game/engine';
-import { resolveInitialSettings, saveStoredUserSettings } from './game/settingsStorage';
+import { getStoredTheme, resolveInitialSettings, saveStoredTheme, saveStoredUserSettings } from './game/settingsStorage';
+import { getTheme, type GraphicsTheme, type ThemeId } from './game/themes';
+import { getHudStyle } from './game/playerColors';
 import { canActivateSkill, canAffordQueuedDart, canAffordQueuedRattle, canAffordQueuedSkill, canQueueRattleWithLength, isValidDartDirection, SKILLS } from './game/skills';
 import { buildAIPlan, calculateAIAction, calculateAIMove, imminentStepLosingReachable, planDiverged } from './game/ai';
 import type { ChainIntent } from './game/ai';
@@ -395,6 +397,12 @@ function createLobbyState(settings: GameSettings): GameState {
 export const App: React.FC = () => {
   const [currentHash, setCurrentHash] = useState<string>(() => window.location.hash);
   const [signedInUser, setSignedInUser] = useState<User | null>(auth.currentUser);
+  const [themeId, setThemeId] = useState(() => getStoredTheme());
+  const theme = getTheme(themeId);
+  const selectTheme = useCallback((id: ThemeId) => {
+    setThemeId(id);
+    saveStoredTheme(id);
+  }, []);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -417,7 +425,7 @@ export const App: React.FC = () => {
   if (isEditorRoute) {
     const isAdmin = Boolean(signedInUser && ADMIN_UIDS.includes(signedInUser.uid));
     if (isAdmin) {
-      return <LevelEditor />;
+      return <LevelEditor theme={theme} />;
     }
 
     return (
@@ -449,13 +457,22 @@ export const App: React.FC = () => {
   return (
     <GameApp
       key={campaignPlaytestLevel ? `playtest-${campaignPlaytestLevel.id}-${campaignPlaytestLevel.spawns.length}` : 'default'}
+      theme={theme}
+      onThemeChange={selectTheme}
       campaignPlaytestLevel={campaignPlaytestLevel}
       isAdmin={isAdmin}
     />
   );
 };
 
-const GameApp: React.FC<{ campaignPlaytestLevel: CampaignLevel | null; isAdmin?: boolean }> = ({ campaignPlaytestLevel, isAdmin = false }) => {
+interface GameAppProps {
+  campaignPlaytestLevel: CampaignLevel | null;
+  isAdmin?: boolean;
+  theme: GraphicsTheme;
+  onThemeChange: (id: ThemeId) => void;
+}
+
+const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = false, theme, onThemeChange }) => {
   const aiMode = useMemo(() => new URLSearchParams(window.location.search).get('ai') === '1', []);
   const initialRoomParam = useMemo(() => new URLSearchParams(window.location.search).get('room') || '', []);
   useEffect(() => {
@@ -4369,7 +4386,7 @@ const GameApp: React.FC<{ campaignPlaytestLevel: CampaignLevel | null; isAdmin?:
   const controlsSnake = gameState.snakes.find(snake => snake.id === getTargetKey(controlsSlot))!;
 
   return (
-    <main className={`h-[100dvh] overflow-hidden flex flex-col items-center justify-between p-1.5 sm:p-3 [@media(max-height:500px)]:p-1 ${settings.crtFilterEnabled ? 'crt-overlay' : ''}`}>
+    <main style={getHudStyle(theme)} className={`h-[100dvh] overflow-hidden flex flex-col items-center justify-between p-1.5 sm:p-3 [@media(max-height:500px)]:p-1 ${settings.crtFilterEnabled ? 'crt-overlay' : ''}`}>
       <div className="mobile-rotate-overlay hidden" role="status" aria-live="polite">
         <div className="flex flex-col items-center gap-3 border-4 border-[#0F380F] bg-[#9BBC0F] p-6 text-center shadow-[6px_6px_0px_#0F380F]">
           <span className="text-4xl" aria-hidden="true">↻</span>
@@ -4557,6 +4574,7 @@ const GameApp: React.FC<{ campaignPlaytestLevel: CampaignLevel | null; isAdmin?:
           ) : (
             <div className="match-grid-container gap-2">
               <Hud
+                theme={theme}
                 gameState={displayState}
                 playMode={playMode}
                 isPlaytest={Boolean(campaignPlaytestLevel)}
@@ -4602,6 +4620,7 @@ const GameApp: React.FC<{ campaignPlaytestLevel: CampaignLevel | null; isAdmin?:
               />
               <div className="gameboard-area relative">
                 <GameBoard
+                  theme={theme}
                   gameState={displayState}
                   settings={settings}
                   lockedPaths={lockedPaths}
@@ -4755,6 +4774,7 @@ const GameApp: React.FC<{ campaignPlaytestLevel: CampaignLevel | null; isAdmin?:
                 )}
                 {replayActive && (
                   <ReplayControls
+                    theme={theme}
                     index={replayIdx}
                     total={matchHistory.length}
                     playing={replayPlaying}
@@ -4863,6 +4883,8 @@ const GameApp: React.FC<{ campaignPlaytestLevel: CampaignLevel | null; isAdmin?:
       />
 
       <SettingsModal
+        theme={theme}
+        onThemeChange={onThemeChange}
         isOpen={settingsModalOpen}
         onClose={() => {
           setSettingsModalOpen(false);
@@ -4888,6 +4910,7 @@ const GameApp: React.FC<{ campaignPlaytestLevel: CampaignLevel | null; isAdmin?:
 
       {!inLobby && !inOnlineLobby && !localBridgeReadyPending && !replayActive && !activeHitstop && fatalMoveSnakes.length === 0 && (
         <MatchEndModal
+          theme={theme}
           gameState={gameState}
           playMode={playMode}
           confirmed={gameOverConfirmed}

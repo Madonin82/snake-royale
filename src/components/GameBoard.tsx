@@ -1,10 +1,12 @@
 import React, { PointerEvent as ReactPointerEvent, useEffect, useRef } from 'react';
 import { Direction, GameSettings, GameState, Position, Snake } from '../types/game';
-import { GAMEBOY_COLORS, HitstopInfo } from '../game/engine';
+import type { HitstopInfo } from '../game/engine';
+import { rgba, resolveSnakeShades, type GraphicsTheme } from '../game/themes';
 
 interface GameBoardProps {
   gameState: GameState;
   settings: GameSettings;
+  theme: GraphicsTheme;
   lockedPaths?: Record<string, Position[] | undefined>;
   plannedPaths?: Record<string, Position[] | undefined>;
   controlSeat: 'p1' | 'p2';
@@ -27,7 +29,7 @@ interface GameBoardProps {
 }
 
 export const GameBoard: React.FC<GameBoardProps> = ({
-  gameState, settings, lockedPaths, plannedPaths, controlSeat, onDirection, interactionEnabled,
+  gameState, settings, theme, lockedPaths, plannedPaths, controlSeat, onDirection, interactionEnabled,
   localTwoPlayer = false,
   onLongPress,
   tapToPathfind = false,
@@ -45,6 +47,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const pointerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isDraggingRef = useRef<boolean>(false);
   const lastPointerTypeRef = useRef<string>('mouse');
+  const board = theme.board;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -55,6 +58,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     const gridSize = gameState.gridSize ?? settings.gridSize;
     const cellSize = 32; // Crisp base internal cell size in pixels
     const boardPixelSize = gridSize * cellSize;
+    // seatIndex is always the snake's position in gameState.snakes, including dead seats.
+    const snakeShades = gameState.snakes.map((snake, seatIndex) => resolveSnakeShades(theme, snake, seatIndex));
 
     if (canvas.width !== boardPixelSize || canvas.height !== boardPixelSize) {
       canvas.width = boardPixelSize;
@@ -64,12 +69,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     // Disable smoothing for sharp retro Game Boy pixels
     ctx.imageSmoothingEnabled = false;
 
-    // 1. Background Fill (Lightest Game Boy shade)
-    ctx.fillStyle = GAMEBOY_COLORS.LIGHTEST;
+    // 1. Background Fill
+    ctx.fillStyle = board.background;
     ctx.fillRect(0, 0, boardPixelSize, boardPixelSize);
 
     // 2. Subtle LCD Dot Matrix / Grid lines
-    ctx.fillStyle = GAMEBOY_COLORS.LIGHT;
+    ctx.fillStyle = board.grid;
     for (let x = 0; x < gridSize; x++) {
       for (let y = 0; y < gridSize; y++) {
         // Micro grid intersection pixel
@@ -81,12 +86,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     // 3. Render Shrink Ring / Outer Walls (Closed in)
     const ringInset = gameState.ringInset;
     if (ringInset > 0) {
-      ctx.fillStyle = GAMEBOY_COLORS.DARKEST;
       for (let x = 0; x < gridSize; x++) {
         for (let y = 0; y < gridSize; y++) {
           const isShrunkWall = x < ringInset || x >= gridSize - ringInset || y < ringInset || y >= gridSize - ringInset;
           if (isShrunkWall) {
-            renderShrunkWallCell(ctx, x * cellSize, y * cellSize, cellSize);
+            renderShrunkWallCell(ctx, x * cellSize, y * cellSize, cellSize, board);
           }
         }
       }
@@ -98,14 +102,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       // Pulse blink every 200ms
       const blinkState = !animationsDisabled && Math.floor(Date.now() / 200) % 2 === 0;
       if (blinkState) {
-        ctx.fillStyle = GAMEBOY_COLORS.DARK;
         for (let x = 0; x < gridSize; x++) {
           for (let y = 0; y < gridSize; y++) {
             const isWarningWall = (x === telegraphInset - 1 || x === gridSize - telegraphInset ||
                                    y === telegraphInset - 1 || y === gridSize - telegraphInset) &&
                                   (x >= ringInset && x < gridSize - ringInset && y >= ringInset && y < gridSize - ringInset);
             if (isWarningWall) {
-              renderTelegraphCell(ctx, x * cellSize, y * cellSize, cellSize);
+              renderTelegraphCell(ctx, x * cellSize, y * cellSize, cellSize, board);
             }
           }
         }
@@ -118,39 +121,39 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     );
     for (const wall of gameState.walls ?? []) {
       if (rattleWallSet.has(`${wall.x},${wall.y}`)) continue;
-      ctx.fillStyle = GAMEBOY_COLORS.DARKEST;
+      ctx.fillStyle = board.wallOuter;
       ctx.fillRect(wall.x * cellSize, wall.y * cellSize, cellSize, cellSize);
-      ctx.fillStyle = GAMEBOY_COLORS.DARK;
+      ctx.fillStyle = board.wallInset;
       ctx.fillRect(wall.x * cellSize + 4, wall.y * cellSize + 4, cellSize - 8, cellSize - 8);
     }
 
     // Rattle walls: tail-sized solid square in the owner's snake color,
     // so you can tell who dropped a wall at a glance. Ownerless walls
-    // (old states) fall back to the darkest shade.
+    // (old states) use the theme's neutral wall shade.
     for (const wall of gameState.rattleWalls ?? []) {
-      const owner = wall.ownerId
-        ? gameState.snakes.find(snake => snake.id === wall.ownerId)
-        : undefined;
-      renderRattleWall(ctx, wall.x * cellSize, wall.y * cellSize, cellSize, owner?.color);
+      const seatIndex = gameState.snakes.findIndex(snake => snake.id === wall.ownerId);
+      const color = snakeShades[seatIndex]?.rattleWall ?? board.rattleFallback;
+      renderRattleWall(ctx, wall.x * cellSize, wall.y * cellSize, cellSize, color);
     }
 
     // 5. Render Tokens (Escalating Round Tokens)
     const tokenBlink = !animationsDisabled && Math.floor(Date.now() / 250) % 2 === 0;
     for (const token of gameState.tokens) {
-      renderToken(ctx, token.x * cellSize, token.y * cellSize, cellSize, tokenBlink);
+      renderToken(ctx, token.x * cellSize, token.y * cellSize, cellSize, tokenBlink, board);
     }
 
     // 6. Render Planned Paths (Hatched pattern during planning) and Locked Paths (Solid committed shading)
     if (plannedPaths) {
-      for (const snake of gameState.snakes) {
+      for (const [seatIndex, snake] of gameState.snakes.entries()) {
         if (lockedPaths?.[snake.id]) continue;
         const path = plannedPaths[snake.id];
         if (!path || path.length === 0) continue;
 
         const isP1 = snake.id === 'p1';
-        const washColor = isP1 ? 'rgba(15, 56, 15, 0.08)' : 'rgba(48, 98, 48, 0.10)';
-        const hatchColor = isP1 ? 'rgba(15, 56, 15, 0.40)' : 'rgba(48, 98, 48, 0.45)';
-        const outlineColor = isP1 ? 'rgba(15, 56, 15, 0.45)' : 'rgba(48, 98, 48, 0.50)';
+        const { pathRgb } = snakeShades[seatIndex];
+        const washColor = rgba(pathRgb, isP1 ? 0.08 : 0.10);
+        const hatchColor = rgba(pathRgb, isP1 ? 0.40 : 0.45);
+        const outlineColor = rgba(pathRgb, isP1 ? 0.45 : 0.50);
 
         // Draw planned cells (lighter + diagonal hatch lines)
         for (const pos of path) {
@@ -193,11 +196,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           const epY = endpoint.y * cellSize;
 
           ctx.save();
-          const targetColor = isP1 ? GAMEBOY_COLORS.DARKEST : GAMEBOY_COLORS.DARK;
+          const targetColor = rgba(pathRgb, 1);
 
           // Subtle wash inside endpoint cell
           const pulseAlpha = animationsDisabled ? 0.25 : 0.18 + 0.12 * Math.sin(Date.now() / 200);
-          ctx.fillStyle = isP1 ? `rgba(15, 56, 15, ${pulseAlpha})` : `rgba(48, 98, 48, ${pulseAlpha})`;
+          ctx.fillStyle = rgba(pathRgb, pulseAlpha);
           ctx.fillRect(epX + 3, epY + 3, cellSize - 6, cellSize - 6);
 
           // Distinct crisp outline around endpoint
@@ -236,10 +239,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     }
 
     if (lockedPaths) {
-      for (const snake of gameState.snakes) {
+      for (const [seatIndex, snake] of gameState.snakes.entries()) {
         const path = lockedPaths[snake.id];
         if (!path) continue;
-        ctx.fillStyle = snake.id === 'p1' ? 'rgba(15, 56, 15, 0.22)' : 'rgba(48, 98, 48, 0.28)';
+        ctx.fillStyle = rgba(snakeShades[seatIndex].pathRgb, snake.id === 'p1' ? 0.22 : 0.28);
         for (const pos of path) {
           ctx.fillRect(pos.x * cellSize + 6, pos.y * cellSize + 6, cellSize - 12, cellSize - 12);
         }
@@ -247,8 +250,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     }
 
     // 7. Render Snakes
-    for (const snake of gameState.snakes) {
-      const isFirst = gameState.snakes[0]?.id === snake.id;
+    for (const [seatIndex, snake] of gameState.snakes.entries()) {
       const isAnimatingFatalMove = !snake.isAlive && fatalMoveAnimating.includes(snake.id);
       const isDuringDeathHitstop = Boolean(
         !snake.isAlive &&
@@ -260,28 +262,20 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         ),
       );
       const renderAsAlive = snake.isAlive || isDuringDeathHitstop || isAnimatingFatalMove;
-      const bodyColor = !renderAsAlive
-        ? GAMEBOY_COLORS.DARKEST
-        : (snake.color || (isFirst
-          ? GAMEBOY_COLORS.DARKEST
-          : GAMEBOY_COLORS.DARK));
-      const accentColor = !renderAsAlive
-        ? GAMEBOY_COLORS.DARKEST
-        : isFirst
-          ? GAMEBOY_COLORS.LIGHT
-          : GAMEBOY_COLORS.LIGHTEST;
+      const shades = snakeShades[seatIndex];
       renderSnake(
         ctx,
         snake,
         cellSize,
-        bodyColor,
-        accentColor,
-        snake.id,
+        renderAsAlive ? shades.body : board.deadSnake,
+        renderAsAlive ? shades.head : board.deadSnake,
+        renderAsAlive ? shades.accent : board.deadSnake,
+        renderAsAlive && theme.id !== 'classic' ? seatIndex : undefined,
         isAnimatingFatalMove,
       );
     }
 
-    // 8. Persistent red direction arrow on dead snake head cell for the rest of the match
+    // 8. Persistent direction arrow on dead snake head cell for the rest of the match
     for (const snake of gameState.snakes) {
       if (snake.isAlive) continue;
       if (fatalMoveAnimating.includes(snake.id)) continue;
@@ -296,14 +290,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         ),
       );
       if (!isFlashingNow) {
-        renderDeathMarker(ctx, headPos.x * cellSize, headPos.y * cellSize, cellSize, snake.direction);
+        renderDeathMarker(ctx, headPos.x * cellSize, headPos.y * cellSize, cellSize, snake.direction, board.deathArrow);
       }
     }
 
-    // 8b. White flash on the death cell during death hitstop
+    // 8b. Flash on the death cell during death hitstop
     if (hitstop && (hitstop.kind === 'DEATH' || hitstop.kind === 'BOSS_DEATH') && hitstop.flashCells.length > 0) {
       ctx.save();
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = board.deathFlash;
       for (const cell of hitstop.flashCells) {
         const cx = Math.max(0, Math.min(gridSize - 1, cell.x));
         const cy = Math.max(0, Math.min(gridSize - 1, cell.y));
@@ -316,8 +310,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     if (hitstop && hitstop.kind === 'DART' && gameState.dartTrail) {
       ctx.save();
       for (const trail of gameState.dartTrail) {
-        const snake = gameState.snakes.find(s => s.id === trail.snakeId);
-        const baseColor = snake?.id === 'p1' ? GAMEBOY_COLORS.DARKEST : GAMEBOY_COLORS.DARK;
+        const seatIndex = gameState.snakes.findIndex(snake => snake.id === trail.snakeId);
+        const baseColor = snakeShades[seatIndex]?.dartTrail ?? board.dartFallback;
         trail.cells.forEach((cell, idx) => {
           // Fade: first cell (earliest) more transparent, later cells more solid
           const opacity = 0.25 + (idx / Math.max(1, trail.cells.length)) * 0.35;
@@ -341,7 +335,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     // 10. Render Denied Cell X Flashes
     if (deniedCells && deniedCells.length > 0) {
       ctx.save();
-      ctx.strokeStyle = '#5A6E5A'; // Retro Game Boy LCD gray
+      ctx.strokeStyle = board.deniedCell;
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
       for (const cell of deniedCells) {
@@ -359,11 +353,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     }
 
     // 11. Outer Frame Border
-    ctx.strokeStyle = GAMEBOY_COLORS.DARKEST;
+    ctx.strokeStyle = board.frame;
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, boardPixelSize - 4, boardPixelSize - 4);
 
-  }, [gameState, settings, lockedPaths, plannedPaths, animationsDisabled, hitstop, fatalMoveAnimating, deniedCells]);
+  }, [gameState, settings, theme, board, lockedPaths, plannedPaths, animationsDisabled, hitstop, fatalMoveAnimating, deniedCells]);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     lastPointerTypeRef.current = event.pointerType;
@@ -531,11 +525,18 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   };
 
   return (
-    <div className="match-board relative flex flex-col items-center justify-center p-2 bg-[#9BBC0F] border-4 border-[#0F380F] shadow-[inset_0_0_12px_rgba(15,56,15,0.4)]">
+    <div
+      className="match-board relative flex flex-col items-center justify-center p-2 border-4"
+      style={{
+        backgroundColor: board.background,
+        borderColor: board.frame,
+        boxShadow: `inset 0 0 12px ${rgba(board.insetShadowRgb, 0.4)}`,
+      }}
+    >
       <canvas
         ref={canvasRef}
-        className="w-full h-full max-w-full aspect-square block pixelated border-2 border-[#306230]"
-        style={{ imageRendering: 'pixelated' }}
+        className="w-full h-full max-w-full aspect-square block pixelated border-2"
+        style={{ imageRendering: 'pixelated', borderColor: board.innerStroke }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -575,8 +576,9 @@ function renderSnake(
   snake: Snake,
   cellSize: number,
   bodyColor: string,
+  headColor: string,
   accentColor: string,
-  _label: string,
+  markedSeatIndex: number | undefined,
   lungeFatalMove: boolean = false,
 ) {
   if (snake.body.length === 0) return;
@@ -635,7 +637,7 @@ function renderSnake(
     ctx.fillRect(head.x * cellSize + 4, head.y * cellSize + 4, cellSize - 8, cellSize - 8);
   }
 
-  ctx.fillStyle = bodyColor;
+  ctx.fillStyle = headColor;
   ctx.fillRect(hx + 1, hy + 1, cellSize - 2, cellSize - 2);
 
   // Directional eyes on the leading edge
@@ -644,6 +646,12 @@ function renderSnake(
   const spread = cellSize * 0.28;
   const c = cellSize / 2;
   ctx.fillStyle = accentColor;
+  if (markedSeatIndex !== undefined) {
+    // A small die face distinguishes the four seats independently of hue.
+    for (const [dx, dy] of SEAT_PIPS[markedSeatIndex] ?? []) {
+      ctx.fillRect(hx + c + dx - 2, hy + c + dy - 2, 4, 4);
+    }
+  }
   if (snake.direction === 'UP') {
     ctx.fillRect(hx + c - spread / 2 - eyeSize / 2, hy + edge, eyeSize, eyeSize);
     ctx.fillRect(hx + c + spread / 2 - eyeSize / 2, hy + edge, eyeSize, eyeSize);
@@ -660,16 +668,24 @@ function renderSnake(
   }
 }
 
+const SEAT_PIPS = [
+  [[0, 0]],
+  [[-3, -3], [3, 3]],
+  [[-4, -4], [0, 0], [4, 4]],
+  [[-3, -3], [3, -3], [-3, 3], [3, 3]],
+] as const;
+
 function renderDeathMarker(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   cellSize: number,
   direction: Direction = 'RIGHT',
+  color: string,
 ) {
   ctx.save();
-  ctx.strokeStyle = '#FF0000';
-  ctx.fillStyle = '#FF0000';
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
   ctx.lineWidth = 2;
   ctx.strokeRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
 
@@ -743,8 +759,8 @@ function renderDeathMarker(
   ctx.restore();
 }
 
-function renderToken(ctx: CanvasRenderingContext2D, x: number, y: number, cellSize: number, blink: boolean) {
-  ctx.fillStyle = blink ? GAMEBOY_COLORS.DARKEST : GAMEBOY_COLORS.DARK;
+function renderToken(ctx: CanvasRenderingContext2D, x: number, y: number, cellSize: number, blink: boolean, board: GraphicsTheme['board']) {
+  ctx.fillStyle = blink ? board.tokenBlink : board.token;
   // Diamond shape token
   ctx.beginPath();
   ctx.moveTo(x + cellSize / 2, y + 4);
@@ -754,30 +770,30 @@ function renderToken(ctx: CanvasRenderingContext2D, x: number, y: number, cellSi
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = GAMEBOY_COLORS.LIGHTEST;
+  ctx.strokeStyle = board.tokenOutline;
   ctx.lineWidth = 2;
   ctx.stroke();
 }
 
-function renderShrunkWallCell(ctx: CanvasRenderingContext2D, x: number, y: number, cellSize: number) {
-  ctx.fillStyle = GAMEBOY_COLORS.DARKEST;
+function renderShrunkWallCell(ctx: CanvasRenderingContext2D, x: number, y: number, cellSize: number, board: GraphicsTheme['board']) {
+  ctx.fillStyle = board.shrinkOuter;
   ctx.fillRect(x, y, cellSize, cellSize);
-  ctx.fillStyle = GAMEBOY_COLORS.DARK;
+  ctx.fillStyle = board.shrinkInset;
   ctx.fillRect(x + 4, y + 4, cellSize - 8, cellSize - 8);
-  ctx.fillStyle = GAMEBOY_COLORS.LIGHTEST;
+  ctx.fillStyle = board.shrinkCore;
   ctx.fillRect(x + 12, y + 12, cellSize - 24, cellSize - 24);
 }
 
-function renderRattleWall(ctx: CanvasRenderingContext2D, x: number, y: number, cellSize: number, color?: string) {
+function renderRattleWall(ctx: CanvasRenderingContext2D, x: number, y: number, cellSize: number, color: string) {
   const tSize = cellSize * 0.55;
   const tOff = (cellSize - tSize) / 2;
-  ctx.fillStyle = color ?? GAMEBOY_COLORS.DARKEST;
+  ctx.fillStyle = color;
   ctx.fillRect(x + tOff, y + tOff, tSize, tSize);
 }
 
-function renderTelegraphCell(ctx: CanvasRenderingContext2D, x: number, y: number, cellSize: number) {
-  ctx.fillStyle = GAMEBOY_COLORS.DARK;
+function renderTelegraphCell(ctx: CanvasRenderingContext2D, x: number, y: number, cellSize: number, board: GraphicsTheme['board']) {
+  ctx.fillStyle = board.telegraphOuter;
   ctx.fillRect(x, y, cellSize, cellSize);
-  ctx.fillStyle = GAMEBOY_COLORS.LIGHTEST;
+  ctx.fillStyle = board.telegraphInset;
   ctx.fillRect(x + 6, y + 6, cellSize - 12, cellSize - 12);
 }
