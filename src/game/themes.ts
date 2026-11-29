@@ -20,6 +20,7 @@ interface SnakeShades {
   body: string;
   head: string;
   accent: string;
+  seatPip?: string; // The recorded Classic palette leaves heads unmarked.
   rattleWall: string;
   dartTrail: string;
   pathRgb: Rgb;
@@ -27,7 +28,7 @@ interface SnakeShades {
 }
 
 function player(body: string, head: string, accent: string): SnakeShades {
-  return { body, head, accent, rattleWall: body, dartTrail: head, pathRgb: rgb(body), indicator: body };
+  return { body, head, accent, seatPip: accent, rattleWall: body, dartTrail: head, pathRgb: rgb(body), indicator: body };
 }
 
 function hud(card: string, slot: string, ink: string, secondary: string, highlight: string, danger: string) {
