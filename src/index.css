@@ -59,8 +59,8 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: #7b8860;
-  color: #0F380F;
+  background: var(--hud-backdrop, #7b8860);
+  color: var(--hud-ink, #0F380F);
   font-family: 'VT323', monospace;
   text-transform: uppercase;
 }
@@ -322,10 +322,10 @@
   font-size: 18px;
   line-height: 1;
   padding: 1px 5px;
-  background-color: #0F380F;
-  color: #9BBC0F;
-  border: 2px solid #9BBC0F;
-  box-shadow: 2px 2px 0px #0F380F;
+  background-color: var(--hud-ink, #0F380F);
+  color: var(--hud-card, #9BBC0F);
+  border: 2px solid var(--hud-card, #9BBC0F);
+  box-shadow: 2px 2px 0px var(--hud-ink, #0F380F);
   will-change: transform, opacity;
 }
 

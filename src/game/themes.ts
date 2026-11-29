@@ -37,6 +37,7 @@ function hud(card: string, slot: string, ink: string, secondary: string, highlig
 export interface GraphicsTheme {
   id: ThemeId;
   label: string;
+  backdrop: string;
   board: {
     background: string;
     grid: string;
@@ -68,6 +69,7 @@ export const THEMES: Record<ThemeId, GraphicsTheme> = {
   classic: {
     id: 'classic',
     label: 'Classic',
+    backdrop: '#7B8860',
     board: {
       background: '#9BBC0F', grid: '#8BAC0F',
       frame: '#0F380F', innerStroke: '#306230', insetShadowRgb: [15, 56, 15],
@@ -89,6 +91,7 @@ export const THEMES: Record<ThemeId, GraphicsTheme> = {
   'warm-cream': {
     id: 'warm-cream',
     label: 'Warm Cream',
+    backdrop: '#D8BFA3',
     board: {
       background: '#FFF0CE', grid: '#DDC5A6',
       frame: '#493846', innerStroke: '#856A70', insetShadowRgb: [73, 56, 70],
@@ -110,6 +113,7 @@ export const THEMES: Record<ThemeId, GraphicsTheme> = {
   sepia: {
     id: 'sepia',
     label: 'Sepia',
+    backdrop: '#B99B78',
     board: {
       background: '#ECD9B4', grid: '#CEB894',
       frame: '#44332D', innerStroke: '#816452', insetShadowRgb: [68, 51, 45],
@@ -131,6 +135,7 @@ export const THEMES: Record<ThemeId, GraphicsTheme> = {
   'pocket-gray': {
     id: 'pocket-gray',
     label: 'Pocket Gray',
+    backdrop: '#8E9396',
     board: {
       background: '#E4E8EB', grid: '#C5CCD3',
       frame: '#303745', innerStroke: '#687281', insetShadowRgb: [48, 55, 69],
