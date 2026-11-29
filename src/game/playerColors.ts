@@ -4,8 +4,11 @@ import { getTheme, resolveSnakeShades, type GraphicsTheme } from './themes';
 export { PLAYER_HEX_COLORS } from './themes';
 export type PlayerColorPalette = ReturnType<typeof getPlayerColorPalette>;
 
-export function getHudStyle({ hud }: GraphicsTheme): CSSProperties {
+export function getHudStyle(theme: GraphicsTheme): CSSProperties {
+  const { hud } = theme;
   return {
+    backgroundColor: theme.backdrop,
+    '--hud-backdrop': theme.backdrop,
     '--hud-card': hud.card,
     '--hud-slot': hud.slot,
     '--hud-ink': hud.ink,

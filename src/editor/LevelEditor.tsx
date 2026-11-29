@@ -522,25 +522,25 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
   };
 
   return (
-    <div style={getHudStyle(theme)} className="w-screen h-screen flex flex-col bg-[#7b8860] text-[#0F380F] font-mono select-none overflow-hidden uppercase">
+    <div style={getHudStyle(theme)} className="w-screen h-screen flex flex-col text-hud-ink font-mono select-none overflow-hidden uppercase">
       {/* Top Header */}
-      <header className="flex items-center justify-between px-4 py-2 bg-[#9BBC0F] border-b-4 border-[#0F380F] shrink-0">
+      <header className="flex items-center justify-between px-4 py-2 bg-hud-card border-b-4 border-hud-border shrink-0">
         <div className="flex items-center gap-3">
           <span className="font-black text-lg tracking-wider">
             SNAKE ROYALE // CAMPAIGN LEVEL EDITOR
           </span>
-          <span className="px-2 py-0.5 text-xs bg-[#0F380F] text-[#9BBC0F] font-bold">
+          <span className="px-2 py-0.5 text-xs bg-hud-ink text-hud-card font-bold">
             DEV TOOL
           </span>
         </div>
         <div className="flex items-center gap-4 text-xs font-bold">
-          <span className="text-[#306230]">ROUTE: #/level-editor</span>
-          <span className="bg-[#8BAC0F] px-2 py-1 border-2 border-[#0F380F]">
+          <span className="text-hud-secondary">ROUTE: #/level-editor</span>
+          <span className="bg-hud-slot px-2 py-1 border-2 border-hud-border">
             STATUS: {statusMessage}
           </span>
           <a
             href="#/"
-            className="px-2 py-1 bg-[#306230] text-[#9BBC0F] hover:bg-[#0F380F] border-2 border-[#0F380F]"
+            className="px-2 py-1 bg-hud-secondary text-hud-card hover:bg-hud-ink border-2 border-hud-border"
           >
             EXIT TO GAME
           </a>
@@ -548,9 +548,9 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
       </header>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex min-h-0 divide-x-4 divide-[#0F380F]">
+      <div className="flex-1 flex min-h-0 divide-x-4 divide-hud-border">
         {/* Left Column: Palette & Canvas */}
-        <div className="w-1/2 flex flex-col p-4 bg-[#9BBC0F] min-h-0 overflow-y-auto items-center justify-between">
+        <div className="w-1/2 flex flex-col p-4 bg-hud-card min-h-0 overflow-y-auto items-center justify-between">
           {/* Tool Palette Bar */}
           <div className="w-full max-w-[500px] mb-3">
             <div className="text-xs font-black mb-1">TOOL PALETTE:</div>
@@ -558,10 +558,10 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
               <button
                 type="button"
                 onClick={() => setActiveTool('WALL')}
-                className={`py-2 px-1 text-xs font-black border-4 border-[#0F380F] transition-colors ${
+                className={`py-2 px-1 text-xs font-black border-4 border-hud-border transition-colors ${
                   activeTool === 'WALL'
-                    ? 'bg-[#0F380F] text-[#9BBC0F]'
-                    : 'bg-[#8BAC0F] hover:bg-[#9BBC0F] text-[#0F380F]'
+                    ? 'bg-hud-ink text-hud-card'
+                    : 'bg-hud-slot hover:bg-hud-card text-hud-ink'
                 }`}
               >
                 ■ WALL
@@ -569,10 +569,10 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
               <button
                 type="button"
                 onClick={() => setActiveTool('TOKEN')}
-                className={`py-2 px-1 text-xs font-black border-4 border-[#0F380F] transition-colors ${
+                className={`py-2 px-1 text-xs font-black border-4 border-hud-border transition-colors ${
                   activeTool === 'TOKEN'
-                    ? 'bg-[#0F380F] text-[#9BBC0F]'
-                    : 'bg-[#8BAC0F] hover:bg-[#9BBC0F] text-[#0F380F]'
+                    ? 'bg-hud-ink text-hud-card'
+                    : 'bg-hud-slot hover:bg-hud-card text-hud-ink'
                 }`}
               >
                 ◆ TOKEN
@@ -589,10 +589,10 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                     className={`py-2 px-1 text-[10px] font-black border-4 ${palette.borderColor} transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1 ${
                       activeTool === `SPAWN_${index}`
                         ? `${palette.chipBg} ${index >= 2 ? 'text-white' : 'text-hud-card'}`
-                        : 'bg-[#8BAC0F] hover:bg-[#9BBC0F] text-[#0F380F]'
+                        : 'bg-hud-slot hover:bg-hud-card text-hud-ink'
                     }`}
                   >
-                    <span className={`w-2.5 h-2.5 shrink-0 ${palette.chipBg} border border-[#0F380F]`} />
+                    <span className={`w-2.5 h-2.5 shrink-0 ${palette.chipBg} border border-hud-border`} />
                     <span>P{index + 1} SPAWN</span>
                   </button>
                   <button
@@ -603,10 +603,10 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                     className={`py-2 px-1 text-[10px] font-black border-4 ${palette.borderColor} transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1 ${
                       activeTool === `PAINT_${index}`
                         ? `${palette.chipBg} ${index >= 2 ? 'text-white' : 'text-hud-card'}`
-                        : 'bg-[#8BAC0F] hover:bg-[#9BBC0F] text-[#0F380F]'
+                        : 'bg-hud-slot hover:bg-hud-card text-hud-ink'
                     }`}
                   >
-                    <span className={`w-2.5 h-2.5 shrink-0 ${palette.chipBg} border border-[#0F380F]`} />
+                    <span className={`w-2.5 h-2.5 shrink-0 ${palette.chipBg} border border-hud-border`} />
                     <span>P{index + 1} PAINT</span>
                   </button>
                 </React.Fragment>
@@ -615,10 +615,10 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
               <button
                 type="button"
                 onClick={() => setActiveTool('ERASER')}
-                className={`py-2 px-1 text-xs font-black border-4 border-[#0F380F] transition-colors ${
+                className={`py-2 px-1 text-xs font-black border-4 border-hud-border transition-colors ${
                   activeTool === 'ERASER'
-                    ? 'bg-[#0F380F] text-[#9BBC0F]'
-                    : 'bg-[#8BAC0F] hover:bg-[#9BBC0F] text-[#0F380F]'
+                    ? 'bg-hud-ink text-hud-card'
+                    : 'bg-hud-slot hover:bg-hud-card text-hud-ink'
                 }`}
               >
                 ✕ ERASE
@@ -630,13 +630,13 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                   key={index}
                   type="button"
                   onClick={() => updateSpawn(index, { body: undefined, startLength: 3 })}
-                  className="flex-1 py-1 border-2 border-[#0F380F] bg-[#8BAC0F] text-[9px] font-black"
+                  className="flex-1 py-1 border-2 border-hud-border bg-hud-slot text-[9px] font-black"
                 >
                   CLEAR P{index + 1} BODY
                 </button>
               ))}
             </div>
-            <div className="text-[10px] text-[#306230] mt-1 tracking-tight">
+            <div className="text-[10px] text-hud-secondary mt-1 tracking-tight">
               * SPAWN USES DIRECTION/LENGTH. PAINT: CLICK HEAD, THEN DRAG CONTIGUOUS CELLS.
             </div>
           </div>
@@ -644,11 +644,11 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
           {/* Grid Canvas */}
           <div className="flex-1 flex items-center justify-center w-full min-h-0">
             <div
-              className="border-4 border-[#0F380F] bg-[#8BAC0F] p-1.5 shadow-[inset_0_0_8px_rgba(15,56,15,0.4)]"
+              className="border-4 border-hud-border bg-hud-slot p-1.5 shadow-[inset_0_0_8px_rgba(15,56,15,0.4)]"
               onMouseDown={() => setIsMouseDown(true)}
             >
               <div
-                className="grid gap-[2px] bg-[#0F380F]"
+                className="grid gap-[2px] bg-hud-ink"
                 style={{
                   gridTemplateColumns: `repeat(${level.gridSize}, minmax(0, 1fr))`,
                   width: `${Math.min(460, level.gridSize * 48)}px`,
@@ -715,7 +715,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
           </div>
 
           {/* Grid Stats Footer */}
-          <div className="text-xs font-bold text-[#306230] mt-2 flex gap-4">
+          <div className="text-xs font-bold text-hud-secondary mt-2 flex gap-4">
             <span>GRID: {level.gridSize}X{level.gridSize}</span>
             <span>WALLS: {level.walls.length}</span>
             <span>FIXED TOKENS: {level.tokens.positions.length}</span>
@@ -723,8 +723,8 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
         </div>
 
         {/* Right Column: Properties Panel */}
-        <div className="w-1/2 flex flex-col p-4 bg-[#8BAC0F] overflow-y-auto">
-          <div className="text-sm font-black mb-3 border-b-2 border-[#0F380F] pb-1">
+        <div className="w-1/2 flex flex-col p-4 bg-hud-slot overflow-y-auto">
+          <div className="text-sm font-black mb-3 border-b-2 border-hud-border pb-1">
             LEVEL PROPERTIES
           </div>
 
@@ -736,7 +736,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                 type="text"
                 value={level.id}
                 onChange={(e) => setLevel({ ...level, id: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '') })}
-                className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none"
+                className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none"
                 placeholder="e.g. maze-snake-01"
               />
             </div>
@@ -747,7 +747,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                 type="text"
                 value={level.name}
                 onChange={(e) => setLevel({ ...level, name: e.target.value.toUpperCase() })}
-                className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none"
+                className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none"
                 placeholder="e.g. THE MAZE"
               />
             </div>
@@ -758,7 +758,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                 type="text"
                 value={level.description}
                 onChange={(e) => setLevel({ ...level, description: e.target.value.toUpperCase() })}
-                className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none"
+                className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none"
                 placeholder="e.g. SURVIVE 30 TURNS INSIDE THE LABYRINTH."
               />
             </div>
@@ -769,7 +769,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
               <select
                 value={level.gridSize}
                 onChange={(e) => handleGridSizeChange(Number(e.target.value))}
-                className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none cursor-pointer"
+                className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none cursor-pointer"
               >
                 {Array.from({ length: 13 }, (_, index) => index + 4).map(size => (
                   <option key={size} value={size}>{size}X{size}</option>
@@ -790,7 +790,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                     setLevel({ ...level, skillsAvailable: sel as SkillsAvailableConfig });
                   }
                 }}
-                className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none cursor-pointer"
+                className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none cursor-pointer"
               >
                 <option value="immediate">IMMEDIATE</option>
                 <option value="after_race">AFTER RACE</option>
@@ -801,13 +801,13 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                   TURNS
                   <input type="number" min="0" value={Number((level.skillsAvailable as string).slice('after_turns:'.length)) || 0}
                     onChange={e => setLevel({ ...level, skillsAvailable: `after_turns:${Math.max(0, parseInt(e.target.value) || 0)}` as SkillsAvailableConfig })}
-                    className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold outline-none" />
+                    className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold outline-none" />
                 </label>
               )}
             </div>
 
             {/* Spawn configuration — 2 cards per side (Left: P1, P2; Right: P3, P4) */}
-            <div className="pt-1 border-t-2 border-[#0F380F]">
+            <div className="pt-1 border-t-2 border-hud-border">
               <div className="font-black mb-1.5 flex items-center justify-between">
                 <span>PLAYER & BOT SPAWN CARDS (LEFT: P1, P2 · RIGHT: P3, P4)</span>
               </div>
@@ -832,13 +832,13 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                         <div
                           key={index}
                           style={palette.style}
-                          className={`grid grid-cols-2 gap-2 border-4 ${palette.borderColor} bg-[#9BBC0F]/60 p-2 transition-opacity ${
+                          className={`grid grid-cols-2 gap-2 border-4 ${palette.borderColor} bg-hud-card/60 p-2 transition-opacity ${
                             enabled ? palette.defaultShadow : 'opacity-55 border-dashed'
                           }`}
                         >
-                          <div className="col-span-2 flex items-center justify-between font-black border-b border-[#0F380F]/40 pb-1">
+                          <div className="col-span-2 flex items-center justify-between font-black border-b border-hud-border/40 pb-1">
                             <span className="flex items-center gap-1.5 min-w-0">
-                              <span className={`w-3.5 h-3.5 shrink-0 ${palette.chipBg} inline-block border-2 border-[#0F380F]`} />
+                              <span className={`w-3.5 h-3.5 shrink-0 ${palette.chipBg} inline-block border-2 border-hud-border`} />
                               <span className="truncate">
                                 P{index + 1}: {displayLabel} ({index === 0 ? 'HUMAN' : 'BOT'})
                               </span>
@@ -848,7 +848,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                                 type="checkbox"
                                 checked={enabled}
                                 onChange={e => updateSpawn(index, { enabled: e.target.checked })}
-                                className="accent-[#0F380F] cursor-pointer"
+                                className="accent-hud-ink cursor-pointer"
                               />
                               <span>ENABLED</span>
                             </label>
@@ -861,31 +861,31 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                               value={spawn.name ?? ''}
                               placeholder={defaultNamePlaceholder}
                               onChange={e => updateSpawn(index, { name: e.target.value.toUpperCase() })}
-                              className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold outline-none placeholder:text-[#306230]/60"
+                              className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold outline-none placeholder:text-hud-secondary/60"
                             />
                           </label>
                           <label className="flex flex-col gap-1 font-bold">
                             LENGTH
                             <input type="number" min="1" max="50" value={spawn.startLength}
                               onChange={e => updateSpawn(index, { startLength: Math.max(1, parseInt(e.target.value) || 1) })}
-                              className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold outline-none" />
+                              className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold outline-none" />
                           </label>
                           <label className="flex flex-col gap-1 font-bold">
                             START SCORE
                             <input type="number" min="0" value={spawn.startingScore}
                               onChange={e => updateSpawn(index, { startingScore: Math.max(0, parseInt(e.target.value) || 0) })}
-                              className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold outline-none" />
+                              className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold outline-none" />
                           </label>
                           <label className="flex flex-col gap-1 font-bold">
                             START SKILL PTS
                             <input type="number" min="0" value={spawn.startingSkillPoints ?? 0}
                               onChange={e => updateSpawn(index, { startingSkillPoints: Math.max(0, parseInt(e.target.value) || 0) })}
-                              className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold outline-none" />
+                              className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold outline-none" />
                           </label>
                           <label className="flex flex-col gap-1 font-bold">
                             DIRECTION
                             <select value={spawn.direction} onChange={e => updateSpawn(index, { direction: e.target.value as Direction })}
-                              className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold outline-none">
+                              className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold outline-none">
                               {(['UP', 'RIGHT', 'DOWN', 'LEFT'] as const).map(direction => <option key={direction} value={direction}>{direction}</option>)}
                             </select>
                           </label>
@@ -893,7 +893,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                             <label className="flex flex-col gap-1 font-bold">
                               AI STYLE
                               <select value={spawn.aiStyle} onChange={e => updateSpawn(index, { aiStyle: e.target.value as CampaignLevel['spawns'][number]['aiStyle'] })}
-                                className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold outline-none">
+                                className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold outline-none">
                                 <option value="GREEDY">GREEDY</option>
                                 <option value="TURTLE">TURTLE</option>
                                 <option value="CUTOFF">CUTOFF</option>
@@ -912,7 +912,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                           <label className="flex flex-col gap-1 font-bold">
                             SKILL
                             <select value={spawn.equippedSkill ?? ''} onChange={e => updateSpawn(index, { equippedSkill: (e.target.value || null) as SkillId | null })}
-                              className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold outline-none">
+                              className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold outline-none">
                               <option value="">NONE</option>
                               <option value="dart">DART</option>
                               <option value="rattle">RATTLE</option>
@@ -930,7 +930,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
             </div>
 
             {/* Tokens */}
-            <div className="space-y-1.5 pt-1 border-t-2 border-[#0F380F]">
+            <div className="space-y-1.5 pt-1 border-t-2 border-hud-border">
               <div>
                 <label className="block font-black mb-1">TOKEN SPAWN MODE:</label>
                 <select
@@ -946,13 +946,13 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                       },
                     });
                   }}
-                  className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none cursor-pointer"
+                  className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none cursor-pointer"
                 >
                   <option value="ESCALATING">ESCALATING (+1 TOKEN EACH ROUND)</option>
                   <option value="FIXED">FIXED (CONSTANT TOKENS EACH ROUND)</option>
                   <option value="FIXED_SET">FIXED SET (ONE-TIME BOARD TOKENS ONLY)</option>
                 </select>
-                <div className="text-[9px] font-bold text-[#306230] mt-1 leading-snug">
+                <div className="text-[9px] font-bold text-hud-secondary mt-1 leading-snug">
                   {level.tokens.mode === 'ESCALATING'
                     ? 'Wave size starts at Round 1 Token Count and grows by +1 each round.'
                     : level.tokens.mode === 'FIXED'
@@ -980,7 +980,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                         },
                       })
                     }
-                    className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none"
+                    className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none"
                   />
                 </div>
 
@@ -998,10 +998,10 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                         },
                       })
                     }
-                    className={`w-full py-1 font-black border-2 border-[#0F380F] disabled:opacity-50 disabled:cursor-not-allowed ${
+                    className={`w-full py-1 font-black border-2 border-hud-border disabled:opacity-50 disabled:cursor-not-allowed ${
                       level.tokens.respawn
-                        ? 'bg-[#0F380F] text-[#9BBC0F]'
-                        : 'bg-[#9BBC0F] text-[#0F380F]'
+                        ? 'bg-hud-ink text-hud-card'
+                        : 'bg-hud-card text-hud-ink'
                     }`}
                   >
                     {level.tokens.respawn ? 'ENABLED [ON]' : 'DISABLED [OFF]'}
@@ -1012,7 +1012,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
               {/* Placed Tokens vs Token Count Override Explanation Banner */}
               <div
                 data-testid="editor-token-override-hint"
-                className="bg-[#9BBC0F]/65 border border-[#0F380F] p-1.5 text-[9px] font-bold text-[#0F380F] leading-snug"
+                className="bg-hud-card/65 border border-hud-border p-1.5 text-[9px] font-bold text-hud-ink leading-snug"
               >
                 {level.tokens.positions.length === 0 ? (
                   <span>
@@ -1035,7 +1035,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
             </div>
 
             {/* Phases */}
-            <div className="grid grid-cols-2 gap-2 pt-1 border-t-2 border-[#0F380F]">
+            <div className="grid grid-cols-2 gap-2 pt-1 border-t-2 border-hud-border">
               <div>
                 <label className="block font-black mb-1">RACE TURNS (PHASE 1):</label>
                 <input
@@ -1052,7 +1052,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                       },
                     })
                   }
-                  className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none"
+                  className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none"
                 />
               </div>
 
@@ -1072,7 +1072,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                       },
                     })
                   }
-                  className="w-full bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none"
+                  className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none"
                 />
               </div>
 
@@ -1089,10 +1089,10 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                       },
                     })
                   }
-                  className={`w-full py-1 font-black border-2 border-[#0F380F] ${
+                  className={`w-full py-1 font-black border-2 border-hud-border ${
                     (level.phases.shrinkEnabled ?? true)
-                      ? 'bg-[#0F380F] text-[#9BBC0F]'
-                      : 'bg-[#9BBC0F] text-[#0F380F]'
+                      ? 'bg-hud-ink text-hud-card'
+                      : 'bg-hud-card text-hud-ink'
                   }`}
                 >
                   {(level.phases.shrinkEnabled ?? true) ? 'ENABLED [ON]' : 'DISABLED [OFF]'}
@@ -1106,10 +1106,10 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
             </div>
 
             {/* Objectives */}
-            <div className="pt-1 border-t-2 border-[#0F380F] space-y-2">
+            <div className="pt-1 border-t-2 border-hud-border space-y-2">
               <div className="flex items-center justify-between">
                 <label className="block font-black">PRIMARY OBJECTIVE:</label>
-                <span className="px-1.5 py-0.5 bg-[#0F380F] text-[#9BBC0F] font-black text-[10px]">
+                <span className="px-1.5 py-0.5 bg-hud-ink text-hud-card font-black text-[10px]">
                   {level.objectives.primary}
                 </span>
               </div>
@@ -1124,7 +1124,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                       : primaryParts.target;
                     handlePrimaryObjectiveChange(nextKind, nextTarget);
                   }}
-                  className="flex-1 bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none cursor-pointer"
+                  className="flex-1 bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none cursor-pointer"
                 >
                   {OBJECTIVE_OPTIONS.map(opt => (
                     <option key={opt.kind} value={opt.kind}>{opt.label}</option>
@@ -1142,12 +1142,12 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                         Math.max(1, parseInt(e.target.value) || 1),
                       )
                     }
-                    className="w-20 bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none"
+                    className="w-20 bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none"
                   />
                 )}
               </div>
               {primaryParts.kind === 'survival' && (
-                <div className="text-[9px] font-bold text-[#306230] leading-snug">
+                <div className="text-[9px] font-bold text-hud-secondary leading-snug">
                   Last living player wins. If remaining snakes die on the same turn, tiebreak rules (skill points, then length) decide the winner.
                 </div>
               )}
@@ -1156,7 +1156,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="block font-black">REQUIRED OBJECTIVES:</label>
-                <span className="text-[10px] font-bold text-[#306230]">
+                <span className="text-[10px] font-bold text-hud-secondary">
                   DRAFT: {formatObjectiveString(requiredDraftKind, requiredDraftTarget)}
                 </span>
               </div>
@@ -1171,7 +1171,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                       setRequiredDraftTarget(opt.defaultTarget);
                     }
                   }}
-                  className="flex-1 bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none cursor-pointer"
+                  className="flex-1 bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none cursor-pointer"
                 >
                   {OBJECTIVE_OPTIONS.map(opt => (
                     <option key={opt.kind} value={opt.kind}>{opt.label}</option>
@@ -1184,19 +1184,19 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                     max="999"
                     value={requiredDraftTarget}
                     onChange={(e) => setRequiredDraftTarget(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-16 bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none"
+                    className="w-16 bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none"
                   />
                 )}
                 <button
                   type="button"
                   onClick={handleAddRequiredObjective}
-                  className="px-2.5 py-1 bg-[#0F380F] text-[#9BBC0F] font-black border-2 border-[#0F380F] hover:bg-[#306230] shrink-0"
+                  className="px-2.5 py-1 bg-hud-ink text-hud-card font-black border-2 border-hud-border hover:bg-hud-secondary shrink-0"
                 >
                   + ADD REQUIRED
                 </button>
               </div>
               {(level.objectives.required ?? []).length === 0 ? (
-                <div className="text-[10px] font-bold text-[#306230] border border-[#0F380F] bg-[#9BBC0F]/50 px-2 py-1.5">
+                <div className="text-[10px] font-bold text-hud-secondary border border-hud-border bg-hud-card/50 px-2 py-1.5">
                   NO REQUIRED OBJECTIVES CONFIGURED.
                 </div>
               ) : (
@@ -1204,13 +1204,13 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                   {(level.objectives.required ?? []).map((reqStr, idx) => (
                     <div
                       key={`${reqStr}-${idx}`}
-                      className="flex items-center justify-between bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1"
+                      className="flex items-center justify-between bg-hud-card border-2 border-hud-border px-2 py-1"
                     >
-                      <span className="font-mono font-black text-[#0F380F]">{reqStr}</span>
+                      <span className="font-mono font-black text-hud-ink">{reqStr}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveRequiredObjective(idx)}
-                        className="px-1.5 py-0.5 bg-[#0F380F] text-[#9BBC0F] text-[10px] font-black hover:bg-[#8B1E0F] hover:text-white"
+                        className="px-1.5 py-0.5 bg-hud-ink text-hud-card text-[10px] font-black hover:bg-[#8B1E0F] hover:text-white"
                       >
                         ✕
                       </button>
@@ -1223,7 +1223,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="block font-black">BONUS OBJECTIVES:</label>
-                <span className="text-[10px] font-bold text-[#306230]">
+                <span className="text-[10px] font-bold text-hud-secondary">
                   DRAFT: {formatObjectiveString(bonusDraftKind, bonusDraftTarget)}
                 </span>
               </div>
@@ -1238,7 +1238,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                       setBonusDraftTarget(opt.defaultTarget);
                     }
                   }}
-                  className="flex-1 bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none cursor-pointer"
+                  className="flex-1 bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none cursor-pointer"
                 >
                   {OBJECTIVE_OPTIONS.map(opt => (
                     <option key={opt.kind} value={opt.kind}>{opt.label}</option>
@@ -1251,19 +1251,19 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                     max="999"
                     value={bonusDraftTarget}
                     onChange={(e) => setBonusDraftTarget(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-16 bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1 font-mono font-bold text-[#0F380F] outline-none"
+                    className="w-16 bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold text-hud-ink outline-none"
                   />
                 )}
                 <button
                   type="button"
                   onClick={handleAddBonusObjective}
-                  className="px-2.5 py-1 bg-[#0F380F] text-[#9BBC0F] font-black border-2 border-[#0F380F] hover:bg-[#306230] shrink-0"
+                  className="px-2.5 py-1 bg-hud-ink text-hud-card font-black border-2 border-hud-border hover:bg-hud-secondary shrink-0"
                 >
                   + ADD BONUS
                 </button>
               </div>
               {level.objectives.bonus.length === 0 ? (
-                <div className="text-[10px] font-bold text-[#306230] border border-[#0F380F] bg-[#9BBC0F]/50 px-2 py-1.5">
+                <div className="text-[10px] font-bold text-hud-secondary border border-hud-border bg-hud-card/50 px-2 py-1.5">
                   NO BONUS OBJECTIVES CONFIGURED.
                 </div>
               ) : (
@@ -1271,13 +1271,13 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                   {level.objectives.bonus.map((bonusStr, idx) => (
                     <div
                       key={`${bonusStr}-${idx}`}
-                      className="flex items-center justify-between bg-[#9BBC0F] border-2 border-[#0F380F] px-2 py-1"
+                      className="flex items-center justify-between bg-hud-card border-2 border-hud-border px-2 py-1"
                     >
-                      <span className="font-mono font-black text-[#0F380F]">{bonusStr}</span>
+                      <span className="font-mono font-black text-hud-ink">{bonusStr}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveBonusObjective(idx)}
-                        className="px-1.5 py-0.5 bg-[#0F380F] text-[#9BBC0F] text-[10px] font-black hover:bg-[#8B1E0F] hover:text-white"
+                        className="px-1.5 py-0.5 bg-hud-ink text-hud-card text-[10px] font-black hover:bg-[#8B1E0F] hover:text-white"
                       >
                         ✕
                       </button>
@@ -1291,12 +1291,12 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
       </div>
 
       {/* Bottom Bar: Action Buttons */}
-      <footer className="flex items-center justify-between px-4 py-2.5 bg-[#9BBC0F] border-t-4 border-[#0F380F] shrink-0">
+      <footer className="flex items-center justify-between px-4 py-2.5 bg-hud-card border-t-4 border-hud-border shrink-0">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={handlePlaytest}
-            className="px-4 py-1.5 bg-[#0F380F] text-[#9BBC0F] font-black text-xs hover:bg-[#306230] border-2 border-[#0F380F] active:translate-y-0.5"
+            className="px-4 py-1.5 bg-hud-ink text-hud-card font-black text-xs hover:bg-hud-secondary border-2 border-hud-border active:translate-y-0.5"
           >
             ▶ PLAYTEST
           </button>
@@ -1304,7 +1304,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
           <button
             type="button"
             onClick={handleExportJson}
-            className="px-4 py-1.5 bg-[#0F380F] text-[#9BBC0F] font-black text-xs hover:bg-[#306230] border-2 border-[#0F380F] active:translate-y-0.5"
+            className="px-4 py-1.5 bg-hud-ink text-hud-card font-black text-xs hover:bg-hud-secondary border-2 border-hud-border active:translate-y-0.5"
           >
             ▼ EXPORT JSON
           </button>
@@ -1312,7 +1312,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="px-4 py-1.5 bg-[#8BAC0F] text-[#0F380F] font-black text-xs hover:bg-[#9BBC0F] border-2 border-[#0F380F] active:translate-y-0.5"
+            className="px-4 py-1.5 bg-hud-slot text-hud-ink font-black text-xs hover:bg-hud-card border-2 border-hud-border active:translate-y-0.5"
           >
             ▲ IMPORT JSON
           </button>
@@ -1327,7 +1327,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
           <button
             type="button"
             onClick={handleClear}
-            className="px-4 py-1.5 bg-[#8BAC0F] text-[#0F380F] font-black text-xs hover:bg-[#8B1E0F] hover:text-white border-2 border-[#0F380F] active:translate-y-0.5"
+            className="px-4 py-1.5 bg-hud-slot text-hud-ink font-black text-xs hover:bg-[#8B1E0F] hover:text-white border-2 border-hud-border active:translate-y-0.5"
           >
             ✕ CLEAR
           </button>
@@ -1335,7 +1335,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
           <button
             type="button"
             onClick={handleSetDefault}
-            className="px-4 py-1.5 bg-[#8BAC0F] text-[#0F380F] font-black text-xs hover:bg-[#9BBC0F] border-2 border-[#0F380F] active:translate-y-0.5"
+            className="px-4 py-1.5 bg-hud-slot text-hud-ink font-black text-xs hover:bg-hud-card border-2 border-hud-border active:translate-y-0.5"
             title="Save current level as the default loaded on next visit"
           >
             ★ SET AS DEFAULT
@@ -1344,15 +1344,15 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
           <button
             type="button"
             onClick={handleClearDefault}
-            className="px-4 py-1.5 bg-[#8BAC0F] text-[#0F380F] font-black text-xs hover:bg-[#9BBC0F] border-2 border-[#0F380F] active:translate-y-0.5"
+            className="px-4 py-1.5 bg-hud-slot text-hud-ink font-black text-xs hover:bg-hud-card border-2 border-hud-border active:translate-y-0.5"
             title="Remove saved default (revert to built-in defaults)"
           >
             ☆ CLEAR DEFAULT
           </button>
         </div>
 
-        <div className="text-[11px] font-bold text-[#306230]">
-          DOWNLOADS AS <span className="text-[#0F380F] font-black">{level.id || 'level'}.json</span>
+        <div className="text-[11px] font-bold text-hud-secondary">
+          DOWNLOADS AS <span className="text-hud-ink font-black">{level.id || 'level'}.json</span>
         </div>
       </footer>
     </div>
