@@ -456,10 +456,10 @@ test('splits players 2 per side (left: P1, P2; right: P3, P4) and assigns distin
   assert.deepEqual(split2.left, ['p1']);
   assert.deepEqual(split2.right, ['p2']);
 
-  assert.equal(getPlayerColorPalette('p1', 0).hex, '#0F380F');
-  assert.equal(getPlayerColorPalette('p2', 1).hex, '#306230');
-  assert.equal(getPlayerColorPalette('p3', 2).hex, '#8B1E0F');
-  assert.equal(getPlayerColorPalette('p4', 3).hex, '#5B2C83');
+  assert.equal(getPlayerColorPalette('p1', 0).hex, '#1F6E58');
+  assert.equal(getPlayerColorPalette('p2', 1).hex, '#A84A22');
+  assert.equal(getPlayerColorPalette('p3', 2).hex, '#6D4C7D');
+  assert.equal(getPlayerColorPalette('p4', 3).hex, '#2F5D8A');
 });
 
 test('computes 4-player match stats with 1st-4th standings, points, tokens, and kills', () => {

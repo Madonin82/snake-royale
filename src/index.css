@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --color-hud-card: var(--hud-card);
   --color-hud-slot: var(--hud-slot);
   --color-hud-ink: var(--hud-ink);
@@ -13,10 +15,18 @@
 
 @layer base {
   body {
-    font-family: 'VT323', monospace;
-    background-color: #7b8860;
-    color: #0F380F;
-    image-rendering: pixelated;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--hud-backdrop, #FAF5EB);
+    color: var(--hud-ink, #2C221E);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -59,9 +69,9 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: var(--hud-backdrop, #7b8860);
-  color: var(--hud-ink, #0F380F);
-  font-family: 'VT323', monospace;
+  background: var(--hud-backdrop, #FAF5EB);
+  color: var(--hud-ink, #2C221E);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   text-transform: uppercase;
 }
 
