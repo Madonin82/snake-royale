@@ -269,7 +269,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const next = buildResetSettings();
     soundEngine.setEnabled(next.soundEnabled);
     onUpdateSettings(next);
-    onThemeChange('classic');
+    onThemeChange('warm-cream');
     setResetArmed(false);
   }, [onUpdateSettings, onThemeChange]);
 
@@ -923,7 +923,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           <span key={player.body} className="size-2" style={{ backgroundColor: player.body }} />
                         ))}
                       </span>
-                      {option.label}
+                      <span className="min-w-0 text-left leading-tight">
+                        <span className="block truncate">{option.label}</span>
+                        <span className="block truncate text-[9px] font-normal opacity-75">{option.subtitle}</span>
+                      </span>
                       {selected && <span aria-hidden="true" className="ml-auto">✓</span>}
                     </button>
                   );

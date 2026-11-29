@@ -2,9 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getTheme, resolveSnakeShades, rgba, THEMES } from './themes';
 
+test('Warm Cream is the default theme and invalid stored themes fall back to it', () => {
+  assert.equal(getTheme().id, 'warm-cream');
+  assert.equal(getTheme('not-a-theme').id, 'warm-cream');
+});
+
 test('Classic retains the original body, scales, HUD fallback and path colors for recorded snakes', () => {
   const custom = { id: 'p3', color: '#112233' };
-  const shades = resolveSnakeShades(getTheme(), custom, 0);
+  const shades = resolveSnakeShades(getTheme('classic'), custom, 0);
   assert.equal(shades.body, custom.color);
   assert.equal(shades.head, custom.color);
   assert.equal(shades.rattleWall, custom.color);
@@ -13,7 +18,7 @@ test('Classic retains the original body, scales, HUD fallback and path colors fo
   assert.equal(shades.dartTrail, '#306230');
   assert.equal(rgba(shades.pathRgb, 0.1), 'rgba(48, 98, 48, 0.1)');
 
-  const missingColor = resolveSnakeShades(getTheme(), { id: 'p1' }, 1);
+  const missingColor = resolveSnakeShades(getTheme('classic'), { id: 'p1' }, 1);
   assert.equal(missingColor.body, '#306230');
   assert.equal(missingColor.accent, '#9BBC0F');
   assert.equal(missingColor.dartTrail, '#0F380F');

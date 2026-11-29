@@ -1,4 +1,4 @@
-export const THEME_IDS = ['classic', 'warm-cream', 'sepia', 'pocket-gray'] as const;
+export const THEME_IDS = ['warm-cream', 'sepia', 'pocket-gray', 'classic'] as const;
 export const PLAYER_HEX_COLORS = ['#0F380F', '#306230', '#8B1E0F', '#5B2C83'] as const;
 export type ThemeId = typeof THEME_IDS[number];
 type Rgb = readonly [number, number, number];
@@ -37,9 +37,12 @@ function hud(card: string, slot: string, ink: string, secondary: string, highlig
 export interface GraphicsTheme {
   id: ThemeId;
   label: string;
+  subtitle: string;
+  renderStyle: '2dhd' | 'retro';
   backdrop: string;
   board: {
     background: string;
+    alternateBackground: string;
     grid: string;
     frame: string;
     innerStroke: string;
@@ -66,17 +69,91 @@ export interface GraphicsTheme {
 }
 
 export const THEMES: Record<ThemeId, GraphicsTheme> = {
+  'warm-cream': {
+    id: 'warm-cream',
+    label: 'Warm Cream (2D-HD)',
+    subtitle: 'Tactile parchment board with depth shading',
+    renderStyle: '2dhd',
+    backdrop: '#FAF5EB',
+    board: {
+      background: '#F7EFE0', alternateBackground: '#EADCC3', grid: 'rgba(44, 34, 30, 0.11)',
+      frame: '#3D312B', innerStroke: '#5E4D44', insetShadowRgb: [44, 34, 30],
+      shrinkOuter: '#3D312B', shrinkInset: '#5E4D44', shrinkCore: '#EADCC3',
+      wallOuter: '#3D312B', wallInset: '#5E4D44', rattleFallback: '#3D312B',
+      telegraphOuter: '#B45309', telegraphInset: '#FDE68A',
+      token: '#D99B26', tokenBlink: '#FEF3C7', tokenOutline: '#78480C',
+      deadSnake: '#8A7A6D', deathArrow: '#B91C1C', deathFlash: '#FFFFFF',
+      deniedCell: '#B91C1C', dartFallback: '#1F6E58',
+    },
+    hud: hud('#FFFDF8', '#F3EAD8', '#2C221E', '#6E5D4F', '#D99B26', '#B91C1C'),
+    players: [
+      player('#1F6E58', '#1F6E58', '#A7F3D0'),
+      player('#A84A22', '#A84A22', '#FFE7C2'),
+      player('#6D4C7D', '#6D4C7D', '#E9D5FF'),
+      player('#2F5D8A', '#2F5D8A', '#BFDBFE'),
+    ],
+  },
+  sepia: {
+    id: 'sepia',
+    label: 'Sepia Parchment',
+    subtitle: 'Antique ink & warm ochre tabletop',
+    renderStyle: '2dhd',
+    backdrop: '#EFE3CE',
+    board: {
+      background: '#EFE0C6', alternateBackground: '#DFCAA7', grid: 'rgba(58, 38, 24, 0.12)',
+      frame: '#4A3120', innerStroke: '#5B3E2A', insetShadowRgb: [58, 38, 24],
+      shrinkOuter: '#3A2618', shrinkInset: '#5B3E2A', shrinkCore: '#DFCAA7',
+      wallOuter: '#3A2618', wallInset: '#5B3E2A', rattleFallback: '#3A2618',
+      telegraphOuter: '#9A4822', telegraphInset: '#F5CBA7',
+      token: '#C27D1A', tokenBlink: '#FCE7B2', tokenOutline: '#5E3806',
+      deadSnake: '#807366', deathArrow: '#991B1B', deathFlash: '#FFFEF6',
+      deniedCell: '#991B1B', dartFallback: '#4E3422',
+    },
+    hud: hud('#F8EFE0', '#E4D2B4', '#3A2618', '#6D4F38', '#C27D1A', '#991B1B'),
+    players: [
+      player('#4E3422', '#4E3422', '#E7C89E'),
+      player('#9A4822', '#9A4822', '#FFE3B3'),
+      player('#216456', '#216456', '#B7E4C7'),
+      player('#374875', '#374875', '#9EBCE5'),
+    ],
+  },
+  'pocket-gray': {
+    id: 'pocket-gray',
+    label: 'Game Boy Pocket',
+    subtitle: 'Crisp 4-shade monochrome slate',
+    renderStyle: 'retro',
+    backdrop: '#E4E7E1',
+    board: {
+      background: '#E8EAE6', alternateBackground: '#D2D6CE', grid: 'rgba(28, 33, 27, 0.14)',
+      frame: '#1C211B', innerStroke: '#555C52', insetShadowRgb: [28, 33, 27],
+      shrinkOuter: '#1C211B', shrinkInset: '#555C52', shrinkCore: '#E8EAE6',
+      wallOuter: '#1C211B', wallInset: '#555C52', rattleFallback: '#1C211B',
+      telegraphOuter: '#555C52', telegraphInset: '#E8EAE6',
+      token: '#1C211B', tokenBlink: '#E8EAE6', tokenOutline: '#1C211B',
+      deadSnake: '#7A828B', deathArrow: '#991B1B', deathFlash: '#FFFFFF',
+      deniedCell: '#991B1B', dartFallback: '#1C211B',
+    },
+    hud: hud('#EEF0EC', '#CFD4CB', '#1C211B', '#4B5248', '#4B5248', '#991B1B'),
+    players: [
+      player('#1C211B', '#1C211B', '#C5C9C0'),
+      player('#555C52', '#555C52', '#E8EAE6'),
+      player('#3A4038', '#3A4038', '#D2D6CE'),
+      player('#5C635A', '#5C635A', '#EEF0EC'),
+    ],
+  },
   classic: {
     id: 'classic',
-    label: 'Classic',
-    backdrop: '#7B8860',
+    label: 'Classic Game Boy',
+    subtitle: 'Original 4-shade olive LCD',
+    renderStyle: 'retro',
+    backdrop: '#8BAC0F',
     board: {
-      background: '#9BBC0F', grid: '#8BAC0F',
+      background: '#9BBC0F', alternateBackground: '#9BBC0F', grid: 'rgba(139, 172, 15, 0.85)',
       frame: '#0F380F', innerStroke: '#306230', insetShadowRgb: [15, 56, 15],
       shrinkOuter: '#0F380F', shrinkInset: '#306230', shrinkCore: '#9BBC0F',
       wallOuter: '#0F380F', wallInset: '#306230', rattleFallback: '#0F380F',
       telegraphOuter: '#306230', telegraphInset: '#9BBC0F',
-      token: '#306230', tokenBlink: '#0F380F', tokenOutline: '#9BBC0F',
+      token: '#0F380F', tokenBlink: '#9BBC0F', tokenOutline: '#0F380F',
       deadSnake: '#0F380F', deathArrow: '#FF0000', deathFlash: '#FFFFFF',
       deniedCell: '#5A6E5A', dartFallback: '#306230',
     },
@@ -88,78 +165,12 @@ export const THEMES: Record<ThemeId, GraphicsTheme> = {
       player(PLAYER_HEX_COLORS[3], PLAYER_HEX_COLORS[3], '#9BBC0F'),
     ],
   },
-  'warm-cream': {
-    id: 'warm-cream',
-    label: 'Warm Cream',
-    backdrop: '#D8BFA3',
-    board: {
-      background: '#FFF0CE', grid: '#DDC5A6',
-      frame: '#493846', innerStroke: '#856A70', insetShadowRgb: [73, 56, 70],
-      shrinkOuter: '#5D4652', shrinkInset: '#A67E76', shrinkCore: '#F1BD91',
-      wallOuter: '#756471', wallInset: '#B8A0A4', rattleFallback: '#493846',
-      telegraphOuter: '#AB573D', telegraphInset: '#F7D7B0',
-      token: '#B52254', tokenBlink: '#E64C78', tokenOutline: '#6E173E',
-      deadSnake: '#837477', deathArrow: '#A20E28', deathFlash: '#FFFFFF',
-      deniedCell: '#826B72', dartFallback: '#604F62',
-    },
-    hud: hud('#FFF0CE', '#EBCFAB', '#493846', '#6E5061', '#FFF9EB', '#8F2943'),
-    players: [
-      player('#146652', '#0A483C', '#89D8AD'),
-      player('#295CA0', '#233E78', '#8FC9F2'),
-      player('#945709', '#6B3E09', '#FFC86A'),
-      player('#683984', '#4B2A67', '#DBA7EB'),
-    ],
-  },
-  sepia: {
-    id: 'sepia',
-    label: 'Sepia',
-    backdrop: '#B99B78',
-    board: {
-      background: '#ECD9B4', grid: '#CEB894',
-      frame: '#44332D', innerStroke: '#816452', insetShadowRgb: [68, 51, 45],
-      shrinkOuter: '#554033', shrinkInset: '#947559', shrinkCore: '#D2AE78',
-      wallOuter: '#6D574A', wallInset: '#AB927A', rattleFallback: '#44332D',
-      telegraphOuter: '#9E601F', telegraphInset: '#E4C495',
-      token: '#863568', tokenBlink: '#BF568D', tokenOutline: '#56213F',
-      deadSnake: '#807366', deathArrow: '#A00F20', deathFlash: '#FFFEF6',
-      deniedCell: '#785C51', dartFallback: '#605049',
-    },
-    hud: hud('#ECD9B4', '#D2B892', '#44332D', '#6E5345', '#FFF2CF', '#852E29'),
-    players: [
-      player('#513C31', '#382A26', '#C7A982'),
-      player('#374875', '#283354', '#9EBCE5'),
-      player('#994413', '#73310E', '#F1B568'),
-      player('#216456', '#14463E', '#87C9A0'),
-    ],
-  },
-  'pocket-gray': {
-    id: 'pocket-gray',
-    label: 'Pocket Gray',
-    backdrop: '#8E9396',
-    board: {
-      background: '#E4E8EB', grid: '#C5CCD3',
-      frame: '#303745', innerStroke: '#687281', insetShadowRgb: [48, 55, 69],
-      shrinkOuter: '#48515E', shrinkInset: '#84909D', shrinkCore: '#C7CED6',
-      wallOuter: '#646D7A', wallInset: '#A8B1BB', rattleFallback: '#303745',
-      telegraphOuter: '#946331', telegraphInset: '#DAD5C9',
-      token: '#C58B21', tokenBlink: '#F5C65A', tokenOutline: '#61451A',
-      deadSnake: '#7A828B', deathArrow: '#AC1432', deathFlash: '#FFFFFF',
-      deniedCell: '#606976', dartFallback: '#505A6B',
-    },
-    hud: hud('#E4E8EB', '#C7CFD6', '#303745', '#525F70', '#F7FFFF', '#8D2945'),
-    players: [
-      player('#354565', '#23304A', '#9BB2DE'),
-      player('#146774', '#104953', '#85CDCB'),
-      player('#953B47', '#702B37', '#EEA7A5'),
-      player('#634886', '#46335F', '#C5AADF'),
-    ],
-  },
 };
 
 export function getTheme(value?: unknown): GraphicsTheme {
   return typeof value === 'string' && Object.hasOwn(THEMES, value)
     ? THEMES[value as ThemeId]
-    : THEMES.classic;
+    : THEMES['warm-cream'];
 }
 
 /** seatIndex is the snake's position in gameState.snakes, including during replay. */
