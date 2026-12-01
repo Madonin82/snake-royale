@@ -36,10 +36,10 @@ test('registry: v2 brain resolves in both cases and carries the Changes 6-9 term
   assert.equal(opp.executionGuardLoss, undefined);
 });
 
-test('promotion (Jimmy, 2026-10-22): the unnamed HARD seat is the Constrictor; every other seat is unchanged', () => {
+test('promotion (Jimmy, 2026-11-30): the unnamed HARD seat is v4; every other seat is unchanged', () => {
   // Quickplay carries no aiStyle — HARD there is the main-game seat.
-  assert.equal(getBrain(undefined, 'HARD').brain.id, 'constrictor');
-  assert.equal(getBrain('', 'HARD').brain.id, 'constrictor');
+  assert.equal(getBrain(undefined, 'HARD').brain.id, 'v4');
+  assert.equal(getBrain('', 'HARD').brain.id, 'v4');
   assert.equal(getBrain(undefined, 'HARD').effectiveDifficulty, 'HARD');
   // EASY / MEDIUM / unspecified seats stay on the Opportunist.
   assert.equal(getBrain(undefined, 'MEDIUM').brain.id, 'opportunist');
@@ -64,7 +64,7 @@ test('v4 is a named Hard seat with its own chain and escape settings', () => {
   assert.equal(brain.id, 'v4');
   assert.equal(effectiveDifficulty, 'HARD');
   assert.equal(getBrain('V4').brain, brain);
-  assert.equal(getBrain(undefined, 'HARD').brain.id, 'constrictor');
+  assert.equal(getBrain(undefined, 'HARD').brain.id, 'v4');
   assert.deepEqual(brain.profile, {
     ...CONSTRICTOR_PROFILE,
     maxSimDepth: 6,

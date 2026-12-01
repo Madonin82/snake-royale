@@ -58,7 +58,7 @@ test('replays identify the primary bot in quickplay and with campaign seat overr
   const quickplay = createReplayDataObject(states, hard, [], { p1: false, p2: true });
   assert.equal(quickplay.settings.aiStyle, undefined);
   assert.equal(quickplay.settings.botDifficulty, 'HARD');
-  assert.equal(quickplay.settings.brainId, 'constrictor');
+  assert.equal(quickplay.settings.brainId, 'v4');
 
   const campaign = createReplayDataObject(states, {
     ...DEFAULT_SETTINGS,
