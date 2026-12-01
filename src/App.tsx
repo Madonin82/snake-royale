@@ -540,8 +540,8 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
   const [localBridgeSecret, setLocalBridgeSecret] = useState<string | null>(null);
   const [localBridgeReadyPending, setLocalBridgeReadyPending] = useState<boolean>(false);
   const [localBridgeArming, setLocalBridgeArming] = useState<boolean>(false);
-  const [localBridgeTargetMode, setLocalBridgeTargetMode] = useState<'LOCAL_2P' | 'LOCAL_HOTSEAT'>('LOCAL_2P');
-  const localBridgeTargetModeRef = useRef<'LOCAL_2P' | 'LOCAL_HOTSEAT'>('LOCAL_2P');
+  const [localBridgeTargetMode, setLocalBridgeTargetMode] = useState<'LOCAL_2P' | 'LOCAL_HOTSEAT' | 'SOLO_AI'>('LOCAL_2P');
+  const localBridgeTargetModeRef = useRef<'LOCAL_2P' | 'LOCAL_HOTSEAT' | 'SOLO_AI'>('LOCAL_2P');
   const [localRoomCopied, setLocalRoomCopied] = useState<boolean>(false);
   const [localSecretCopied, setLocalSecretCopied] = useState<boolean>(false);
   const [customOnlineLevel, setCustomOnlineLevel] = useState<CampaignLevel | null>(null);
@@ -809,6 +809,7 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
   // count while the pass screen, PIN pad, unlock replay gate, or playback is up.
   // RTDB bridge commands for P2 in Hotseat vs AI bypass the human seat gate.
   const hotseatBlocksInput = (targetKey: string, isBridgeCommand = false): boolean => {
+    if (playModeRef.current === 'SOLO_AI' && localBridgeArmedRef.current && targetKey === 'p1' && !isBridgeCommand) return true;
     if (playModeRef.current !== 'LOCAL_HOTSEAT') return false;
     if (isBridgeCommand && localBridgeArmedRef.current && targetKey === 'p2') return false;
     if (targetKey !== hotseatActiveSeatRef.current) return true;
@@ -1350,7 +1351,7 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
     }
     if (playModeRef.current === 'ONLINE_HOST' || playModeRef.current === 'ONLINE_SERVER') {
       networkManager.broadcastState(stateRef.current, locksRef.current);
-    } else if ((playModeRef.current === 'LOCAL_2P' || playModeRef.current === 'LOCAL_HOTSEAT') && localBridgeArmedRef.current) {
+    } else if ((playModeRef.current === 'LOCAL_2P' || playModeRef.current === 'LOCAL_HOTSEAT' || playModeRef.current === 'SOLO_AI') && localBridgeArmedRef.current) {
       publishLocalBridgeState(stateRef.current, locksRef.current);
     }
     turnDecisionsRef.current.push({
@@ -1711,7 +1712,7 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
 
     if (playModeRef.current === 'ONLINE_HOST' || playModeRef.current === 'ONLINE_SERVER') {
       networkManager.broadcastState(nextState, nextLocks);
-    } else if (playModeRef.current === 'LOCAL_2P' && localBridgeArmedRef.current) {
+    } else if ((playModeRef.current === 'LOCAL_2P' || playModeRef.current === 'SOLO_AI') && localBridgeArmedRef.current) {
       publishLocalBridgeState(nextState, nextLocks);
     }
 
@@ -3015,7 +3016,7 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
 
   useEffect(() => {
     if (
-      (playMode !== 'LOCAL_2P' && playMode !== 'LOCAL_HOTSEAT') ||
+      (playMode !== 'LOCAL_2P' && playMode !== 'LOCAL_HOTSEAT' && playMode !== 'SOLO_AI') ||
       !localBridgeArmed ||
       !localBridgeRoomId ||
       localBridgeReadyPending
@@ -3024,7 +3025,8 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
     // Local bridge: single tab holds both seats and is the sole writer of state/current
     // and applier of bridge commands, so there is no reload-rejoin recovery path for local;
     // if local state ever wedges, abandon and restart from the VERSUS screen.
-    const commandPath = `bridges/${localBridgeRoomId}/p2`;
+    const bridgeSeat = playMode === 'SOLO_AI' ? 'p1' : 'p2';
+    const commandPath = `bridges/${localBridgeRoomId}/${bridgeSeat}`;
     const commandRef = ref(rtdb, commandPath);
     const unsubscribe = onValue(
       commandRef,
@@ -3036,7 +3038,7 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
           return;
         }
 
-        agentDrivenRef.current.p2 = true;
+        agentDrivenRef.current[bridgeSeat] = true;
         if (command.moves) queueBridgeMoves(command.moves);
         if (command.lock) lockBridgeSeat();
         lastBridgeCommandSequencesRef.current[commandPath] = { matchId: command.matchId, seq: command.seq };
@@ -4050,14 +4052,14 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
 
     if (mode === 'ONLINE_HOST' || mode === 'ONLINE_SERVER') {
       activeMatchRef.current = networkManager.broadcastMatchStart(initial, settingsRef.current);
-    } else if ((mode === 'LOCAL_2P' || mode === 'LOCAL_HOTSEAT') && localBridgeArmedRef.current && localBridgeRoomIdRef.current) {
+    } else if ((mode === 'LOCAL_2P' || mode === 'LOCAL_HOTSEAT' || mode === 'SOLO_AI') && localBridgeArmedRef.current && localBridgeRoomIdRef.current) {
       localMatchNumberRef.current += 1;
       activeMatchRef.current = {
         matchId: crypto.randomUUID(),
         matchNumber: localMatchNumberRef.current,
       };
       localStateRevisionRef.current = 0;
-      selectBridgeSeat('p2');
+      selectBridgeSeat(mode === 'SOLO_AI' ? 'p1' : 'p2');
       publishLocalBridgeState(
         initial,
         Object.fromEntries(initial.snakes.map(snake => [snake.id, false])),
@@ -4082,7 +4084,7 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
     startNewMatch();
   };
 
-  const armLocalBridge = async (targetMode: 'LOCAL_2P' | 'LOCAL_HOTSEAT') => {
+  const armLocalBridge = async (targetMode: 'LOCAL_2P' | 'LOCAL_HOTSEAT' | 'SOLO_AI') => {
     const currentUser = auth.currentUser;
     if (
       !isAdmin ||
@@ -4139,12 +4141,26 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
   const handleStartLocal2PBridge = () => armLocalBridge('LOCAL_2P');
   const handleStartHotseatBridge = () => armLocalBridge('LOCAL_HOTSEAT');
 
+  const handleStartSoloBridge = (diff: 'EASY' | 'MEDIUM' | 'HARD') => {
+    setSettings(prev => ({ ...prev, botDifficulty: diff }));
+    armLocalBridge('SOLO_AI');
+  };
+
+  const handleStartSoloBridgeMatch = () => {
+    bridgeSeatRef.current = 'p1';
+    playModeRef.current = 'SOLO_AI';
+    setPlayMode('SOLO_AI');
+    startNewMatch();
+  };
+
   const handleConfirmLocalBridgeReady = useCallback(() => {
     if (!localBridgeReadyPending || !localBridgeArmedRef.current || !localBridgeRoomIdRef.current) return;
     soundEngine.playMenuSelect();
     setLocalBridgeReadyPending(false);
     if (localBridgeTargetModeRef.current === 'LOCAL_HOTSEAT') {
       handleStartHotseat();
+    } else if (localBridgeTargetModeRef.current === 'SOLO_AI') {
+      handleStartSoloBridgeMatch();
     } else {
       handleStartLocal2P();
     }
@@ -4452,6 +4468,7 @@ const GameApp: React.FC<GameAppProps> = ({ campaignPlaytestLevel, isAdmin = fals
           {inLobby ? (
             <LobbyView
               onStartSolo={handleStartSolo}
+              onStartSoloBridge={handleStartSoloBridge}
               onStartLocal2P={handleStartLocal2P}
               onStartHotseat={handleStartHotseat}
               onStartLocal2PBridge={handleStartLocal2PBridge}
