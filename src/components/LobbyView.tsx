@@ -8,6 +8,7 @@ import { Bot, Gamepad, Globe, Play, Settings, Users, Sparkles, ArrowLeft, Upload
 
 interface LobbyViewProps {
   onStartSolo: (difficulty: 'EASY' | 'MEDIUM' | 'HARD') => void;
+  onStartSoloBridge?: (difficulty: 'EASY' | 'MEDIUM' | 'HARD') => void;
   onStartLocal2P: () => void;
   onStartHotseat: () => void;
   onStartLocal2PBridge?: () => void;
@@ -41,6 +42,7 @@ type VersusMode = 'simultaneous' | 'hotseat' | 'simultaneous_ai' | 'hotseat_ai';
 
 export const LobbyView: React.FC<LobbyViewProps> = ({
   onStartSolo,
+  onStartSoloBridge,
   onStartLocal2P,
   onStartHotseat,
   onStartLocal2PBridge,
@@ -203,7 +205,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
       case 'MAIN':
         return ['SOLO', 'VERSUS', 'ONLINE', 'SETTINGS'];
       case 'SOLO':
-        return ['BACK', 'EASY', 'MEDIUM', 'HARD', 'START_SOLO'];
+        return isAdmin && onStartSoloBridge ? ['BACK', 'EASY', 'MEDIUM', 'HARD', 'START_SOLO', 'AI_VS_BOT'] : ['BACK', 'EASY', 'MEDIUM', 'HARD', 'START_SOLO'];
       case 'VERSUS':
         return ['BACK', 'P1_NAME', 'P2_NAME', 'MODE', 'START_VERSUS'];
       case 'ONLINE':
@@ -328,6 +330,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           if (currentItem === 'EASY' || currentItem === 'MEDIUM' || currentItem === 'HARD') {
             soundEngine.playMenuSelect();
             setDifficulty(currentItem);
+          } else if (currentItem === 'AI_VS_BOT') {
+            soundEngine.playMenuSelect();
+            onStartSoloBridge?.(difficulty);
           } else if (currentItem === 'START_SOLO') {
             soundEngine.playMenuSelect();
             onStartSolo(difficulty);
@@ -722,6 +727,24 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 </span>
               )}
             </button>
+            {isAdmin && onStartSoloBridge && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playMenuSelect();
+                  onStartSoloBridge(difficulty);
+                }}
+                onMouseEnter={() => setFocusIndex(5)}
+                className={`w-full py-3 [@media(max-height:500px)]:py-2 mt-1 border-2 border-hud-border font-black text-sm [@media(max-height:500px)]:text-xs flex items-center justify-center gap-2 cursor-pointer transition-all shadow-[3px_3px_0px_var(--hud-ink)] ${
+                  currentItem === 'AI_VS_BOT'
+                    ? 'bg-hud-ink text-hud-card ring-4 ring-hud-ink scale-[1.01]'
+                    : 'bg-hud-card hover:bg-hud-ink hover:text-hud-card text-hud-ink'
+                }`}
+              >
+                {currentItem === 'AI_VS_BOT' && <span className="animate-pulse">►</span>}
+                <span>AI VS BOT</span>
+              </button>
+            )}
           </div>
 
           <div className="text-center text-[9px] font-bold bg-hud-slot border border-hud-border py-1 [@media(max-height:500px)]:py-0.5 px-1 flex items-center justify-around shrink-0">
