@@ -369,6 +369,19 @@ test('campaign AI styles map to the requested temporary game difficulties', () =
   }
 });
 
+test('an exported v4 level seats the Hard bot on import', () => {
+  const level = createLevel();
+  for (const style of ['v4', 'V4'] as const) {
+    level.spawns[1].aiStyle = style;
+    const imported = parseCampaignLevelJson(JSON.stringify(getExportableCampaignLevel(level)));
+    const settings = getCampaignPlaytestSettings(imported);
+    assert.equal(settings.aiStyle, style);
+    assert.equal(settings.botDifficulty, 'HARD');
+    assert.equal(settings.campaignAiStyles?.p2, style);
+    assert.equal(settings.campaignAiDifficulties?.p2, 'HARD');
+  }
+});
+
 test('multiplayer custom level applies 12x12 grid, walls, token config, startingScore, and caps at 2 human spawns', () => {
   const level = createLevel();
   level.gridSize = 12;

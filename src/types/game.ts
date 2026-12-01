@@ -61,6 +61,12 @@ export interface Snake {
 
 export type GamePhase = 'LOBBY' | 'RACING' | 'SHRINKING' | 'TERRITORY' | 'OVER';
 
+export type AiStyle =
+  | 'GREEDY' | 'TURTLE' | 'CUTOFF' | 'HEADHUNTER' | 'PATROL'
+  | 'AVALENA' | 'avalena' | 'OPPORTUNIST' | 'opportunist' | 'CONSTRICTOR' | 'constrictor'
+  | 'LEGACY_EASY' | 'legacy_easy' | 'LEGACY_MEDIUM' | 'legacy_medium' | 'LEGACY_HARD' | 'legacy_hard'
+  | 'V2' | 'v2' | 'V3' | 'v3' | 'V4' | 'v4';
+
 export interface GameSettings {
   gridSize: number; // 8 (default), 12, 16
   tickRate: number; // 5 ticks/sec default (real-time mode only)
@@ -78,9 +84,9 @@ export interface GameSettings {
   botDifficulty: 'EASY' | 'MEDIUM' | 'HARD';
   levelId?: string;
   levelName?: string;
-  aiStyle?: 'GREEDY' | 'TURTLE' | 'CUTOFF' | 'HEADHUNTER' | 'PATROL' | 'AVALENA' | 'avalena' | 'OPPORTUNIST' | 'opportunist' | 'LEGACY_EASY' | 'legacy_easy' | 'LEGACY_MEDIUM' | 'legacy_medium' | 'LEGACY_HARD' | 'legacy_hard' | 'V2' | 'v2' | 'V3' | 'v3' | 'CONSTRICTOR' | 'constrictor';
+  aiStyle?: AiStyle;
   campaignAiDifficulties?: Record<string, 'EASY' | 'MEDIUM' | 'HARD'>;
-  campaignAiStyles?: Record<string, 'GREEDY' | 'TURTLE' | 'CUTOFF' | 'HEADHUNTER' | 'PATROL' | 'AVALENA' | 'avalena' | 'OPPORTUNIST' | 'opportunist' | 'LEGACY_EASY' | 'legacy_easy' | 'LEGACY_MEDIUM' | 'legacy_medium' | 'LEGACY_HARD' | 'legacy_hard' | 'V2' | 'v2' | 'V3' | 'v3' | 'CONSTRICTOR' | 'constrictor'>;
+  campaignAiStyles?: Record<string, AiStyle>;
   skillsAvailable?: SkillsAvailableConfig;
   gestureSwipeEnabled?: boolean;
   gestureTapPathEnabled?: boolean;

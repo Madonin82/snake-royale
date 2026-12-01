@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getBrain, listBrains } from './registry';
 import { OPPORTUNIST_PROFILE } from './brains/opportunist';
+import { CONSTRICTOR_PROFILE } from './brains/constrictor';
 import { buildAIPlan } from './index';
 import { GameState } from '../../types/game';
 
@@ -56,6 +57,26 @@ test('promotion (Jimmy, 2026-10-22): the unnamed HARD seat is the Constrictor; e
 test('frozen-profile test: opportunist profile matches the frozen specification', () => {
   const resolved = getBrain('opportunist');
   assert.deepEqual(resolved.brain.profile, OPPORTUNIST_PROFILE);
+});
+
+test('v4 is a named Hard seat with its own chain and escape settings', () => {
+  const { brain, effectiveDifficulty } = getBrain('v4', 'HARD');
+  assert.equal(brain.id, 'v4');
+  assert.equal(effectiveDifficulty, 'HARD');
+  assert.equal(getBrain('V4').brain, brain);
+  assert.equal(getBrain(undefined, 'HARD').brain.id, 'constrictor');
+  assert.deepEqual(brain.profile, {
+    ...CONSTRICTOR_PROFILE,
+    maxSimDepth: 6,
+    beamCandidates: 4,
+    chainCap: { ...CONSTRICTOR_PROFILE.chainCap, HARD: 6 },
+    chainRouteBonus: 30,
+    chainLockMinEats: 2,
+    earlyTokenBonus: 60,
+    routeEndLibertyMargin: 2,
+    routeEndExitPenalty: 250,
+    coveragePenalty: 120,
+  });
 });
 
 test('each registered brain returns a plan on a sample board', () => {

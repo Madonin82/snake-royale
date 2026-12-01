@@ -892,7 +892,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                           {index > 0 && (
                             <label className="flex flex-col gap-1 font-bold">
                               AI STYLE
-                              <select value={spawn.aiStyle} onChange={e => updateSpawn(index, { aiStyle: e.target.value as CampaignLevel['spawns'][number]['aiStyle'] })}
+                              <select value={spawn.aiStyle === 'V4' ? 'v4' : spawn.aiStyle} onChange={e => updateSpawn(index, { aiStyle: e.target.value as CampaignLevel['spawns'][number]['aiStyle'] })}
                                 className="w-full bg-hud-card border-2 border-hud-border px-2 py-1 font-mono font-bold outline-none">
                                 <option value="GREEDY">GREEDY</option>
                                 <option value="TURTLE">TURTLE</option>
@@ -903,6 +903,7 @@ export const LevelEditor: React.FC<{ theme: GraphicsTheme }> = ({ theme }) => {
                                 <option value="OPPORTUNIST">OPPORTUNIST</option>
                                 <option value="V2">V2</option>
                                 <option value="CONSTRICTOR">Constrictor</option>
+                                <option value="v4">V4</option>
                                 <option value="LEGACY_EASY">LEGACY EASY</option>
                                 <option value="LEGACY_MEDIUM">LEGACY MEDIUM</option>
                                 <option value="LEGACY_HARD">LEGACY HARD</option>

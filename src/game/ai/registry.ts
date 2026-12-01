@@ -4,6 +4,7 @@ import { avalenaBrain } from './brains/avalena';
 import { legacyBrain } from './brains/legacy';
 import { v2Brain } from './brains/v2';
 import { constrictorBrain } from './brains/constrictor';
+import { v4Brain } from './brains/v4';
 
 export const BRAINS: Record<string, AIBrain> = {
   opportunist: opportunistBrain,
@@ -11,6 +12,7 @@ export const BRAINS: Record<string, AIBrain> = {
   legacy: legacyBrain,
   v2: v2Brain,
   constrictor: constrictorBrain,
+  v4: v4Brain,
 };
 
 export function getBrain(aiStyle?: string, difficulty?: 'EASY' | 'MEDIUM' | 'HARD'): { brain: AIBrain; effectiveDifficulty: 'EASY' | 'MEDIUM' | 'HARD' } {
@@ -22,6 +24,9 @@ export function getBrain(aiStyle?: string, difficulty?: 'EASY' | 'MEDIUM' | 'HAR
   }
   if (norm === 'avalena') {
     return { brain: BRAINS['avalena'], effectiveDifficulty: difficulty || 'HARD' };
+  }
+  if (norm === 'v4') {
+    return { brain: BRAINS.v4, effectiveDifficulty: difficulty || 'HARD' };
   }
   if (norm === 'constrictor' || norm === 'v3') {
     // 'v3' was the brain's working id before batch 4 earned it the name

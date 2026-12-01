@@ -66,6 +66,8 @@ export function getCampaignPlaytestSettings(level: CampaignLevel): GameSettings 
     v3: 'HARD',
     CONSTRICTOR: 'HARD',
     constrictor: 'HARD',
+    V4: 'HARD',
+    v4: 'HARD',
     LEGACY_EASY: 'EASY',
     legacy_easy: 'EASY',
     LEGACY_MEDIUM: 'MEDIUM',

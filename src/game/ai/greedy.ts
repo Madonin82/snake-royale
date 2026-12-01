@@ -3,7 +3,7 @@ import { getNextHeadPosition, isCellInArena, isOppositeDirection } from '../engi
 import { canActivateSkill } from '../skills';
 import { AIActionResult, BrainProfile } from './types';
 import { ALL_DIRECTIONS, getOpponentBodyThreat, getOpponentThreatCells, posKey, sameTeam } from './shared/sim';
-import { fallbackClearInfo, floodFillArea, rateAIMoves } from './shared/rating';
+import { fallbackClearInfo, floodFillArea, rateAIMoves, RatedMove } from './shared/rating';
 
 export function calculateAIAction(
   gameState: GameState,
@@ -173,7 +173,7 @@ export function calculateAIMoveCandidates(
   difficulty: 'EASY' | 'MEDIUM' | 'HARD' = 'MEDIUM',
   aiStyle?: string,
   profile?: BrainProfile,
-): { dir: Direction; score: number }[] {
+): RatedMove[] {
   const normalizedStyle = (aiStyle || '').toLowerCase();
   if (normalizedStyle === 'avalena') {
     const action = calculateAvalenaAction(gameState, gridSize, botRole, gameState.skillsAvailable);
