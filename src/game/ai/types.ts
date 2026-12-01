@@ -51,6 +51,12 @@ export interface BrainProfile {
   territoryCap?: number; // Change 10: max territory bonus per route
   exitCutBonus?: number; // Change 11: route-end bonus for leaving the opponent at 1 exit (2x at 0)
   headOnBounty?: number; // Change 12: at HARD, a winning-tiebreak reachable step pays this instead of costing 10
+  chainRouteBonus?: number;
+  chainLockMinEats?: number;
+  earlyTokenBonus?: number;
+  routeEndLibertyMargin?: number;
+  routeEndExitPenalty?: number;
+  coveragePenalty?: number;
 }
 
 export interface AIBrain {

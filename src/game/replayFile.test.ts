@@ -53,6 +53,33 @@ test('legacy replay v1 defaults decision metadata', () => {
   assert.deepEqual(parsed.agentDriven, { p1: false, p2: false });
 });
 
+test('replays identify the primary bot in quickplay and with campaign seat overrides', () => {
+  const hard = { ...DEFAULT_SETTINGS, botDifficulty: 'HARD' as const };
+  const quickplay = createReplayDataObject(states, hard, [], { p1: false, p2: true });
+  assert.equal(quickplay.settings.aiStyle, undefined);
+  assert.equal(quickplay.settings.botDifficulty, 'HARD');
+  assert.equal(quickplay.settings.brainId, 'v4');
+
+  const campaign = createReplayDataObject(states, {
+    ...DEFAULT_SETTINGS,
+    aiStyle: 'GREEDY',
+    campaignAiDifficulties: { p2: 'HARD', p3: 'EASY' },
+    campaignAiStyles: { p2: 'v4', p3: 'TURTLE' },
+  }, [], { p1: false, p2: true });
+  const parsed = parseAndValidateReplayData(JSON.stringify(campaign));
+  assert.equal(parsed.settings?.aiStyle, 'GREEDY');
+  assert.equal(parsed.settings?.botDifficulty, 'HARD');
+  assert.equal(parsed.settings?.brainId, 'v4');
+});
+
+test('older v2 settings without brain attribution still round-trip', () => {
+  const replay = createReplayDataObject(states, DEFAULT_SETTINGS, [], { p1: false, p2: true });
+  const { brainId, botDifficulty, ...oldSettings } = replay.settings;
+  const parsed = parseAndValidateReplayData(JSON.stringify({ ...replay, settings: oldSettings }));
+  assert.deepEqual(parsed.settings, oldSettings);
+  assert.deepEqual(parsed.states, states);
+});
+
 test('replay v2 rejects malformed decision metadata', () => {
   const replay = createReplayDataObject(states, DEFAULT_SETTINGS, [], { p1: false, p2: false });
 

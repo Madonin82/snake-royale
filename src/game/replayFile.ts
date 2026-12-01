@@ -1,5 +1,6 @@
 import { BufferEntry, Direction, GameState, GameSettings } from '../types/game';
 import { normalizeGameState, normalizeBufferEntry } from './normalize';
+import { getBrain } from './ai/registry';
 
 export interface TurnDecision {
   tick: number;
@@ -24,6 +25,8 @@ export interface ReplayFileObject {
     levelId?: string;
     levelName?: string;
     aiStyle?: GameSettings['aiStyle'];
+    botDifficulty?: GameSettings['botDifficulty'];
+    brainId?: string;
   };
   result: {
     winner: string | 'DRAW' | null;
@@ -44,11 +47,14 @@ export function createReplayDataObject(
 ): ReplayFileObject {
   const finalState = matchHistory[matchHistory.length - 1] || matchHistory[0];
   const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
   const winner = finalState ? finalState.winner : null;
   const scores = Object.fromEntries((finalState?.snakes ?? []).map(snake => [snake.id, snake.score]));
   const p1Score = finalState?.snakes[0]?.score ?? 0;
   const p2Score = finalState?.snakes[1]?.score ?? 0;
+  const { brain, effectiveDifficulty } = getBrain(
+    settings.campaignAiStyles?.p2 ?? settings.aiStyle,
+    settings.campaignAiDifficulties?.p2 ?? settings.botDifficulty,
+  );
 
   return {
     format: 'snake-royale-replay',
@@ -60,6 +66,8 @@ export function createReplayDataObject(
       raceTurns: settings.raceTurns,
       tickRate: settings.tickRate,
       thinkTimeSeconds: settings.thinkTimeSeconds,
+      botDifficulty: effectiveDifficulty,
+      brainId: brain.id,
       ...(settings.levelId ? { levelId: settings.levelId } : {}),
       ...(settings.levelName ? { levelName: settings.levelName } : {}),
       ...(settings.aiStyle ? { aiStyle: settings.aiStyle } : {}),
@@ -111,16 +119,7 @@ export function exportReplayToFile(
 
 export function parseAndValidateReplayData(rawText: string): {
   states: GameState[];
-  settings?: {
-    gridSize: number;
-    turnBased: boolean;
-    raceTurns: number;
-    tickRate: number;
-    thinkTimeSeconds?: number | null;
-    levelId?: string;
-    levelName?: string;
-    aiStyle?: GameSettings['aiStyle'];
-  };
+  settings?: ReplayFileObject['settings'];
   decisions: TurnDecision[];
   agentDriven: { p1: boolean; p2: boolean };
 } {

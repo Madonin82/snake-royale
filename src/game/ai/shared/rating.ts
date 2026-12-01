@@ -3,8 +3,16 @@ import { getNextHeadPosition, isCellInArena, isOppositeDirection } from '../../e
 import { BrainProfile } from '../types';
 import { ALL_DIRECTIONS, getOpponentBodyThreat, posKey, sameTeam, winsTiebreak } from './sim';
 
+export interface RatedMove {
+  dir: Direction;
+  score: number;
+  // Included in score. Planners with their own end-of-route space check
+  // replace this charge on the last move, including on a shortened route.
+  coffinPenalty?: number;
+}
+
 export interface RatedAIMoves {
-  ratedMoves: { dir: Direction; score: number }[];
+  ratedMoves: RatedMove[];
   validDirs: Direction[];
   me: any;
 }
@@ -87,7 +95,7 @@ export function rateAIMoves(
   const currentDir = me.direction;
 
   const validDirs = ALL_DIRECTIONS.filter(d => !isOppositeDirection(currentDir, d));
-  const ratedMoves: { dir: Direction; score: number }[] = [];
+  const ratedMoves: RatedMove[] = [];
   // Change 8: candidate legality and flood math use the effective inset
   // (the telegraphed band counts as outside for guard-ring profiles).
   const effInset = effectiveRingInset(gameState, profile);
@@ -131,17 +139,16 @@ export function rateAIMoves(
     // cliff — a candidate passing at exactly length+0 is charged nothing.
     // Profiles carrying coffinPenaltyMax pay a soft charge that grows
     // quadratically as the margin (area − length) shrinks toward zero
-    // inside coffinMarginBand. The beam accumulates this per ply, so a
-    // route that dips into a thin pocket and one that ends there are both
-    // charged; there is no separate route-end term (the final ply already
-    // pays as a candidate step, so an end term would double-charge it).
+    // inside coffinMarginBand.
+    let coffinPenalty = 0;
     const coffinMax = profile.coffinPenaltyMax ?? 0;
     if (coffinMax > 0) {
       const band = profile.coffinMarginBand ?? 0;
       const margin = area - me.body.length;
       if (band > 0 && margin < band) {
         const frac = (band - margin) / band;
-        score -= coffinMax * frac * frac;
+        coffinPenalty = coffinMax * frac * frac;
+        score -= coffinPenalty;
       }
     }
 
@@ -242,7 +249,9 @@ export function rateAIMoves(
       score += 2;
     }
 
-    ratedMoves.push({ dir, score });
+    const move: RatedMove = { dir, score };
+    if (coffinPenalty && profile.routeEndLibertyMargin !== undefined) move.coffinPenalty = coffinPenalty;
+    ratedMoves.push(move);
   }
   return { ratedMoves, validDirs, me };
 }
