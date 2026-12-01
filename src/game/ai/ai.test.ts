@@ -115,7 +115,8 @@ test('opportunist builds beam plan on MEDIUM and HARD', () => {
   assert.equal(planHard.plan[0].direction, 'DOWN');
 });
 
-test('opportunist on EASY uses greedy path', () => {
+test('opportunist on EASY uses greedy path', t => {
+  t.mock.method(Math, 'random', () => 0.5); // Exercise the deliberate greedy choice.
   const state = makeState(
     { body: [{ x: 0, y: 0 }, { x: 0, y: 1 }] },
     { body: [{ x: 4, y: 4 }, { x: 4, y: 3 }, { x: 4, y: 2 }], direction: 'DOWN' },

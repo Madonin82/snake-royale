@@ -252,10 +252,10 @@ test('trapped fallback picks largest survivable flood area, not blind validDirs[
   assert.equal(calculateAIMove(state, 8, 'p2', 'HARD', 'GREEDY'), 'RIGHT');
 });
 
-test('EASY chain multiplier is 1x — token seeking unchanged', () => {
-  // EASY ignores tokensSinceLock (1x). The bot still seeks the token, and
-  // the deliberate (non-random) move is UP. Run multiple times to average
-  // out the 25% randomness — UP must be the most common deliberate choice.
+test('EASY chain multiplier is 1x — token seeking unchanged', t => {
+  // Sample the whole range of Easy rolls evenly across the 40 plans.
+  let roll = 0;
+  t.mock.method(Math, 'random', () => roll);
   const state = makeState(
     { body: [{ x: 0, y: 0 }, { x: 1, y: 0 }], direction: 'RIGHT' },
     { body: [{ x: 4, y: 4 }, { x: 4, y: 5 }, { x: 4, y: 6 }], direction: 'UP', skillPoints: 0, tokensSinceLock: 5 },
@@ -263,10 +263,10 @@ test('EASY chain multiplier is 1x — token seeking unchanged', () => {
   state.tokens = [{ x: 4, y: 2 }];
   let upCount = 0;
   for (let i = 0; i < 40; i++) {
+    roll = (i + 0.5) / 40;
     if (calculateAIMove(state, 8, 'p2', 'EASY', 'GREEDY') === 'UP') upCount++;
   }
-  // Deliberate UP (75%) + random UP (~25% of 25% ≈ 6%) ≈ 81% expected.
-  // Assert UP is clearly the dominant move (not suppressed by a leaked mult).
+  // UP should dominate even with the 25% chance of taking the runner-up.
   assert.ok(upCount >= 25, `EASY should still seek token UP (got ${upCount}/40)`);
 });
 
